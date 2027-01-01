@@ -48,3 +48,30 @@ def test_descarta_linhas_pontilhadas_de_sumario() -> None:
 
 def test_desfaz_ligadura_tipografica() -> None:
     assert reconstruir_paragrafos_pdf(["5.1 Veriﬁcar ﬂuxo."]) == ["5.1 Verificar fluxo."]
+
+
+def test_linhas_de_tabela_nao_sao_emendadas_ao_texto() -> None:
+    pagina = "Valores em reais\n1 20 30 40\n2 50 60 70\nobservação final"
+
+    assert reconstruir_paragrafos_pdf([pagina]) == [
+        "Valores em reais",
+        "| 1 | 20 | 30 | 40 |",
+        "| 2 | 50 | 60 | 70 |",
+        "observação final",
+    ]
+
+
+def test_titulo_de_anexo_nao_absorve_a_linha_seguinte() -> None:
+    pagina = "ANEXO I da NR-12\nREQUISITOS PARA O USO\nDE DETECTORES\n1.1 Distâncias"
+
+    assert reconstruir_paragrafos_pdf([pagina]) == [
+        "ANEXO I da NR-12",
+        "REQUISITOS PARA O USO DE DETECTORES",
+        "1.1 Distâncias",
+    ]
+
+
+def test_reconhece_sumario_escrito_com_outra_grafia() -> None:
+    pagina = "12.1 Princípios Gerais\n12.2 Arranjo físico\n12.1 Princípios gerais.\n12.1.1 Esta NR."
+
+    assert reconstruir_paragrafos_pdf([pagina]) == ["12.1 Princípios gerais.", "12.1.1 Esta NR."]

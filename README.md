@@ -7,17 +7,34 @@ Biblioteca comum aos repositórios de legislação brasileira listados abaixo. E
 Para cada norma do catálogo:
 
 - `textos/markdown/<id>.md`: texto completo, com metadados no cabeçalho YAML, divisões como títulos e um título por artigo.
-- `textos/jsonl/<id>.jsonl`: um artigo por linha, com identificador, hierarquia (título, capítulo, seção) e fonte. Serve para busca semântica e RAG.
+- `textos/jsonl/<id>.jsonl`: um trecho citável por linha (artigo, item, súmula ou texto de anexo), para busca semântica e RAG. Os campos estão [descritos abaixo](#campos-do-jsonl).
 
 Para o repositório inteiro:
 
 - `llms.txt`: índice no padrão [llmstxt.org](https://llmstxt.org).
 - `relatorio-coleta.json`: o que foi verificado e o que falhou, com o motivo.
 
+### Campos do JSONL
+
+| Campo | Conteúdo |
+|---|---|
+| `id` | Identificador único, como `lgpd#art-7`, `nr-12#anexo-i-item-1-1` ou `constituicao-maranhao#adct-art-1` |
+| `unidade` | Identificador comum às partes de um mesmo artigo ou item |
+| `tipo` | `artigo` (inclui súmulas), `item` ou `trecho` (preâmbulo, notas e anexos) |
+| `hierarquia` | Livro, título, capítulo e seção em que o trecho está |
+| `texto` | Até 6.000 caracteres |
+| `parte`, `total_partes` | Posição do trecho, quando o artigo foi dividido |
+| `contexto` | Início do artigo, repetido a partir da segunda parte |
+| `revogado` | `true` quando todo o artigo ou item está revogado |
+| `versao_texto`, `fonte` | Situação do texto e endereço oficial |
+
+O sufixo `-rep2` indica um rótulo que a própria fonte repete.
+
 ## Como decide o que publicar
 
 - **Redação vigente.** Para leis federais, usa a compilação dos dados abertos do Senado ou o texto articulado do [normas.leg.br](https://normas.leg.br). O campo `versao_texto` diz se o texto é `compilada`, `original` ou `publicada_pelo_orgao`, e o texto original leva um aviso no início. Trechos riscados em páginas HTML são omitidos.
 - **Norma certa.** Cada ficha declara um trecho que precisa aparecer no início do texto, como `10.406` no Código Civil. Sem ele, nada é gravado.
+- **Nada se perde.** A coleta falha se algum parágrafo do Markdown, fora os títulos de divisão, não estiver no JSONL.
 - **Só mudança real.** O arquivo só é regravado quando o conteúdo muda. Assim o histórico do Git mostra as alterações da norma.
 - **Respeito ao órgão.** O coletor se identifica, obedece ao `robots.txt` e não contorna bloqueios. Por isso o Planalto, que recusa programas, não é fonte de coleta.
 
@@ -51,6 +68,7 @@ Campos opcionais:
 | `padrao_arquivo_pdf` | Expressão regular que identifica o PDF certo em `pagina_com_pdf` |
 | `seletor_css` | Parte da página que contém a norma |
 | `versao_texto` | `compilada` ou `original`, quando a fonte não informa |
+| `inicio_do_corpo` | Linha em que começa a norma, quando ela vem depois do ato que a aprovou (CLT) |
 | `trecho_ignorado` | Texto de navegação a remover, como "VEJA MAIS" |
 
 ## Repositórios que usam o núcleo

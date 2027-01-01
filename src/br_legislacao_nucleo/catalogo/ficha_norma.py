@@ -28,6 +28,7 @@ class FichaNorma:
     seletor_css: str | None = None
     trecho_ignorado: str | None = None
     versao_texto: str | None = None
+    inicio_do_corpo: str | None = None
 
     def __post_init__(self) -> None:
         # O id vira nome de arquivo e âncora de URL, daí o alfabeto restrito.

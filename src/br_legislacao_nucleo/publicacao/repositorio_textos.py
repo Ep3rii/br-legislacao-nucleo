@@ -63,7 +63,7 @@ def _montar_cabecalho(texto: TextoConvertido, resumo: str) -> str:
         "versao_texto": texto.versao_texto.value,
         "fonte": texto.url_texto,
         "coletado_em": texto.coletado_em.isoformat(),
-        "artigos": len(texto.artigos),
+        "trechos_jsonl": len(texto.artigos),
         "redacoes_revogadas_omitidas": texto.trechos_riscados_omitidos,
         "sha256_conteudo": resumo,
     }
@@ -75,11 +75,17 @@ def _montar_cabecalho(texto: TextoConvertido, resumo: str) -> str:
 def _serializar_artigo(artigo: ArtigoNorma, texto: TextoConvertido) -> str:
     campos = {
         "id": artigo.id,
+        "unidade": artigo.unidade,
+        "tipo": artigo.tipo,
         "norma": texto.ficha.identificador,
         "titulo_norma": texto.ficha.titulo,
         "rotulo": artigo.rotulo,
         "hierarquia": artigo.hierarquia,
+        "contexto": artigo.contexto,
         "texto": artigo.texto,
+        "parte": artigo.parte,
+        "total_partes": artigo.total_partes,
+        "revogado": artigo.revogado,
         "versao_texto": texto.versao_texto.value,
         "fonte": texto.url_texto,
     }

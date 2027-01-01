@@ -23,7 +23,11 @@ _PADROES: tuple[tuple[TipoBloco, re.Pattern[str]], ...] = (
     (TipoBloco.CAPITULO, re.compile(rf"(?:CAP[ÍI]TULO|Capítulo)\s+{_NUMERO}")),
     (TipoBloco.SECAO, re.compile(rf"(?:SEÇÃO|Seção)\s+{_NUMERO}")),
     (TipoBloco.SUBSECAO, re.compile(rf"(?:SUBSEÇÃO|Subseção)\s+{_NUMERO}")),
-    (TipoBloco.ANEXO, re.compile(rf"ANEXO(?:$|\s+(?:{_NUMERO}|\d+))")),
+    # Só em maiúsculas: "Anexo I" aparece em remissões e em sumários.
+    (
+        TipoBloco.ANEXO,
+        re.compile(rf"ANEXO(?:$|\s+(?:N[º°]\s*)?[\"“]?(?:{_NUMERO}|\d+|[A-Z]{{1,3}}\b))"),
+    ),
     (TipoBloco.ARTIGO, re.compile(r"(?:Art\.|ART\.|Artigo(?=\s+\d))\s*\d")),
     (
         TipoBloco.ARTIGO,

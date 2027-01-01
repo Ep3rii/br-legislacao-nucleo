@@ -62,7 +62,8 @@ def test_grava_markdown_com_metadados_e_jsonl(tmp_path: Path) -> None:
     resultado = montar_coletor(tmp_path, PAGINA).coletar(FICHA)
 
     markdown = (tmp_path / "textos/markdown/lei-teste.md").read_text(encoding="utf-8")
-    artigo = json.loads((tmp_path / "textos/jsonl/lei-teste.jsonl").read_text(encoding="utf-8"))
+    linhas = (tmp_path / "textos/jsonl/lei-teste.jsonl").read_text(encoding="utf-8").splitlines()
+    artigo = json.loads(linhas[1])
     assert resultado.situacao is SituacaoColeta.ATUALIZADA
     assert markdown.startswith('---\nid: "lei-teste"\n')
     assert 'data_ato: "2020-03-02"' in markdown

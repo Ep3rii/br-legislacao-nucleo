@@ -3,6 +3,7 @@ from collections.abc import Callable
 from datetime import date
 
 from br_legislacao_nucleo.aplicacao.obtentor_texto_norma import ObtentorTextoNorma
+from br_legislacao_nucleo.aplicacao.verificador_cobertura import verificar_cobertura
 from br_legislacao_nucleo.aplicacao.verificador_texto import verificar_texto_da_norma
 from br_legislacao_nucleo.catalogo.ficha_norma import FichaNorma
 from br_legislacao_nucleo.coleta.cliente_http import ClienteHttp
@@ -12,7 +13,7 @@ from br_legislacao_nucleo.conversao.erro_conversao import ErroConversao
 from br_legislacao_nucleo.conversao.extrator_data_ato import extrair_data_ato
 from br_legislacao_nucleo.conversao.normalizador_grafia import normalizar_grafia
 from br_legislacao_nucleo.conversao.renderizador_markdown import renderizar_markdown
-from br_legislacao_nucleo.conversao.segmentador_artigos import segmentar_artigos
+from br_legislacao_nucleo.conversao.segmentador_norma import SegmentadorNorma
 from br_legislacao_nucleo.conversao.versao_texto import VersaoTexto
 from br_legislacao_nucleo.publicacao.repositorio_textos import RepositorioTextos
 from br_legislacao_nucleo.publicacao.resultado_coleta import ResultadoColeta
@@ -55,12 +56,14 @@ class ColetorNormas:
         extraido = obtido.extraido
         verificar_texto_da_norma(ficha, extraido.paragrafos)
         blocos = classificar_paragrafos(_remover_trecho_ignorado(ficha, extraido.paragrafos))
+        artigos = SegmentadorNorma(ficha.id, ficha.inicio_do_corpo).segmentar(blocos)
+        verificar_cobertura(ficha.id, blocos, artigos)
         return TextoConvertido(
             ficha=ficha,
             url_texto=obtido.url,
             versao_texto=VersaoTexto(ficha.versao_texto or obtido.versao),
             markdown=renderizar_markdown(blocos),
-            artigos=segmentar_artigos(ficha.id, blocos),
+            artigos=artigos,
             data_ato=extrair_data_ato(
                 extraido.paragrafos[:_PARAGRAFOS_COM_A_DATA], ficha.trecho_identificador
             ),

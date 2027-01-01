@@ -5,6 +5,9 @@ from collections import Counter
 from collections.abc import Iterable
 
 from br_legislacao_nucleo.conversao.classificador_blocos import identificar_tipo_bloco
+from br_legislacao_nucleo.conversao.formatador_linhas_tabulares import (
+    formatar_linhas_tabulares,
+)
 from br_legislacao_nucleo.conversao.normalizador_grafia import normalizar_grafia
 from br_legislacao_nucleo.conversao.tipo_bloco import TipoBloco
 
@@ -13,18 +16,20 @@ _HIFEN_DE_QUEBRA = re.compile(r"[a-zà-ú]-$")
 _MINIMO_PAGINAS_PARA_CABECALHO = 4
 _LINHA_DE_SUMARIO = re.compile(r"\.{5,}\s*\d{1,4}\.?$")
 _MAXIMO_PALAVRAS_DO_ROTULO = 2
+_PONTUACAO_E_ESPACOS = re.compile(r"[\W_]+")
 _ALGARISMOS = re.compile(r"\d+")
 
 
 def reconstruir_paragrafos_pdf(paginas: list[str]) -> list[str]:
     linhas_por_pagina = [_ler_linhas(pagina) for pagina in paginas]
     cabecalhos = _identificar_cabecalhos(linhas_por_pagina)
-    paragrafos = _reunir_linhas(
+    linhas_de_texto = (
         linha
         for linhas in linhas_por_pagina
         for linha in linhas
         if _mascarar_numeros(linha) not in cabecalhos and not _NUMERO_DE_PAGINA.fullmatch(linha)
     )
+    paragrafos = _reunir_linhas(formatar_linhas_tabulares(linhas_de_texto))
     return _descartar_sumario(paragrafos)
 
 
@@ -57,15 +62,21 @@ def _mascarar_numeros(linha: str) -> str:
 
 def _descartar_sumario(paragrafos: list[str]) -> list[str]:
     """Remove a lista inicial de itens, que se repete adiante como título de cada item."""
+    chaves = [_simplificar(paragrafo) for paragrafo in paragrafos]
     itens = (
         indice
         for indice, paragrafo in enumerate(paragrafos)
         if identificar_tipo_bloco(paragrafo) is TipoBloco.ITEM
     )
     inicio = next(itens, None)
-    if inicio is None or paragrafos[inicio] not in paragrafos[inicio + 1 :]:
+    if inicio is None or chaves[inicio] not in chaves[inicio + 1 :]:
         return paragrafos
-    return paragrafos[:inicio] + paragrafos[paragrafos.index(paragrafos[inicio], inicio + 1) :]
+    return paragrafos[:inicio] + paragrafos[chaves.index(chaves[inicio], inicio + 1) :]
+
+
+def _simplificar(paragrafo: str) -> str:
+    """O sumário e o texto divergem em maiúsculas e pontuação: "Princípios Gerais" e "gerais."."""
+    return _PONTUACAO_E_ESPACOS.sub("", paragrafo).casefold()
 
 
 def _reunir_linhas(linhas: Iterable[str]) -> list[str]:
@@ -88,11 +99,15 @@ def _inicia_paragrafo(linha: str, anterior: str) -> bool:
         return True
     if identificar_tipo_bloco(anterior).eh_divisao and _eh_so_rotulo(anterior):
         return True
+    if identificar_tipo_bloco(anterior) is TipoBloco.LINHA_TABELA:
+        return True
     return anterior.endswith((".", ":", ";")) and linha[0].isupper()
 
 
 def _eh_so_rotulo(divisao: str) -> bool:
     """Distingue "TÍTULO I", cujo nome vem na linha seguinte, de "TÍTULO I - DOS FINS"."""
+    if identificar_tipo_bloco(divisao) is TipoBloco.ANEXO:
+        return True
     return len(divisao.split()) <= _MAXIMO_PALAVRAS_DO_ROTULO
 
 
