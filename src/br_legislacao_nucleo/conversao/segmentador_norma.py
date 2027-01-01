@@ -58,7 +58,14 @@ class SegmentadorNorma:
         # Normas Regulamentadoras e anexos não têm artigos: a unidade citável é o item "5.1".
         elif bloco.tipo is TipoBloco.ITEM and (not usa_artigos or self._escopo):
             self._iniciar_item(bloco.texto)
+        elif bloco.tipo is TipoBloco.TITULO_TABELA:
+            self._iniciar_tabela(bloco.texto)
         self._linhas.append(bloco.texto)
+
+    def _iniciar_tabela(self, titulo: str) -> None:
+        rotulo = f"Tabela {titulo.split()[1]}"
+        self._fechar()
+        self._abrir("tabela", rotulo, gerar_ancora(rotulo))
 
     def _iniciar_item(self, texto: str) -> None:
         encontrado = _ITEM_DE_PRIMEIRO_NIVEL.match(texto)
@@ -111,6 +118,9 @@ class SegmentadorNorma:
         partes = dividir_trecho_longo(self._linhas)
         hierarquia = tuple(self._divisoes[nivel] for nivel in sorted(self._divisoes))
         contexto = self._linhas[0][:_MAXIMO_CARACTERES_CONTEXTO]
+        if self._tipo == "tabela":
+            # Sem o cabeçalho, as colunas das partes seguintes ficariam sem nome.
+            contexto = "\n".join(self._linhas[:2])
         revogado = esta_revogado(self._linhas)
         for numero, texto in enumerate(partes, start=1):
             self._artigos.append(

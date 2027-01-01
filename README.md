@@ -20,11 +20,11 @@ Para o repositório inteiro:
 |---|---|
 | `id` | Identificador único, como `lgpd#art-7`, `nr-12#anexo-i-item-1-1` ou `constituicao-maranhao#adct-art-1` |
 | `unidade` | Identificador comum às partes de um mesmo artigo ou item |
-| `tipo` | `artigo` (inclui súmulas), `item` ou `trecho` (preâmbulo, notas e anexos) |
+| `tipo` | `artigo` (inclui súmulas), `item`, `tabela` (tabela numerada, como "Tabela II-A") ou `trecho` (preâmbulo, notas e anexos) |
 | `hierarquia` | Livro, título, capítulo e seção em que o trecho está |
 | `texto` | Até 6.000 caracteres |
 | `parte`, `total_partes` | Posição do trecho, quando o artigo foi dividido |
-| `contexto` | Início do artigo, repetido a partir da segunda parte |
+| `contexto` | Início do artigo, ou título e cabeçalho da tabela, repetido a partir da segunda parte |
 | `revogado` | `true` quando todo o artigo ou item está revogado, ou a súmula foi cancelada |
 | `versao_texto`, `fonte` | Situação do texto e endereço oficial |
 | `lido_por_ocr` | `true` nos textos lidos de documento digitalizado; ausente nos demais |
@@ -86,7 +86,7 @@ O coletor usa o arquivo salvo no lugar da rede e mantém `url_oficial` como font
 
 ### Documentos digitalizados
 
-Quando o órgão só publica a imagem da norma, o texto lido por OCR e conferido fica em `transcricoes/<id>.txt`, com um parágrafo por linha, e a ficha usa `formato = "transcricao"`. A fonte continua a ser `url_oficial`. O texto sai com um aviso de leitura por OCR e o link do original. Observações de quem transcreveu entram entre colchetes, como `[nota da transcrição: ...]`. Antes de salvar a transcrição, remova dados pessoais, como o CPF que aparece em assinaturas digitais.
+Quando o órgão só publica a imagem da norma, o texto lido por OCR e conferido fica em `transcricoes/<id>.txt`, com um parágrafo por linha, e a ficha usa `formato = "transcricao"`. A fonte continua a ser `url_oficial`. O texto sai com um aviso de leitura por OCR e o link do original. A escrita do original é mantida, com os erros dela; quem transcreve aponta o possível erro em uma linha `[nota da transcrição: ...]`. Tabelas entram com uma linha de título, como `TABELA II-A - TAXAS`, e as linhas entre barras verticais. Antes de salvar a transcrição, remova dados pessoais, como o CPF que aparece em assinaturas digitais.
 
 ## Repositórios que usam o núcleo
 

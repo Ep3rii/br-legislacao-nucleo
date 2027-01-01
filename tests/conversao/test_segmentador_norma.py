@@ -162,3 +162,34 @@ def test_divisao_vigente_nao_e_revogada_por_conter_artigo_omitido() -> None:
     blocos = classificar_paragrafos(["CAPÍTULO IV", "[redação revogada omitida: Art. 93]"])
 
     assert not any(artigo.revogado for artigo in SegmentadorNorma("lei").segmentar(blocos))
+
+
+def test_tabela_numerada_e_uma_unidade_citavel_com_suas_linhas_e_notas() -> None:
+    artigos = segmentar(
+        "lei",
+        [
+            *("Art. 1º Texto.", "ANEXO ÚNICO", "1.01 - Serviço.", "TABELA I - IPTU"),
+            *("| Item | R$ |", "| 1 | 0,5 |", "[nota da transcrição: conferir]"),
+            *("TABELA II-A - TAXAS", "| Item | R$ |", "| 1 | 180,00 |"),
+        ],
+    )
+
+    assert [(artigo.id, artigo.tipo, artigo.rotulo) for artigo in artigos[-2:]] == [
+        ("lei#anexo-unico-tabela-i", "tabela", "Tabela I"),
+        ("lei#anexo-unico-tabela-ii-a", "tabela", "Tabela II-A"),
+    ]
+    assert artigos[-2].texto.endswith("[nota da transcrição: conferir]")
+
+
+def test_partes_de_tabela_longa_repetem_titulo_e_cabecalho_no_contexto() -> None:
+    linhas = [f"| {numero} | {'x' * 50} |" for numero in range(200)]
+    artigos = segmentar("lei", ["TABELA I - IPTU", "| Item | R$ |", *linhas])
+
+    assert len(artigos) > 1
+    assert artigos[1].contexto == "TABELA I - IPTU\n| Item | R$ |"
+
+
+def test_remissao_a_tabela_nao_abre_unidade() -> None:
+    artigos = segmentar("lei", ["Art. 1º Aplica-se:", "TABELA I da lei anterior."])
+
+    assert [artigo.tipo for artigo in artigos] == ["artigo"]

@@ -16,6 +16,7 @@ class TipoBloco(Enum):
     INCISO = ("inciso", None)
     ALINEA = ("alinea", None)
     ITEM = ("item", None)
+    TITULO_TABELA = ("titulo_tabela", None)
     LINHA_TABELA = ("linha_tabela", None)
     TEXTO = ("texto", None)
 

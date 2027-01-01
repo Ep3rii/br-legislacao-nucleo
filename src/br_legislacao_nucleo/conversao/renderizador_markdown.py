@@ -37,6 +37,8 @@ def _renderizar_bloco(bloco: BlocoNorma) -> str:
         rotulo, conteudo = separar_rotulo_artigo(texto)
         titulo = f"{'#' * _NIVEL_MAXIMO_TITULO} {rotulo}"
         return f"{titulo}\n\n{conteudo}" if conteudo else titulo
+    if bloco.tipo is TipoBloco.TITULO_TABELA:
+        return f"### {texto}"
     if bloco.tipo is TipoBloco.ITEM and _TITULO_DE_ITEM.fullmatch(bloco.texto):
         return f"### {texto}"
     return _PREFIXOS.get(bloco.tipo, "") + texto
