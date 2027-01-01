@@ -11,7 +11,7 @@ os textos voltam ao que eram e o motivo fica em registros\.
 #>
 param(
     [Parameter(Mandatory)] [string] $Raiz,
-    [string[]] $Repositorios,
+    [Parameter(ValueFromRemainingArguments)] [string[]] $Repositorios,
     [switch] $SemEnviar
 )
 
@@ -21,7 +21,8 @@ $Gerados = 'textos', 'llms.txt', 'relatorio-coleta.json'
 
 function Invoke-Registrado([string] $Registro, [string] $Comando) {
     # O cmd evita que o PowerShell 5 trate como erro o que o git escreve na saída de diagnóstico.
-    cmd /c "$Comando >> `"$Registro`" 2>&1"
+    # As aspas externas e o /s preservam as aspas dos caminhos com espaço.
+    cmd /s /c "`"$Comando >> `"$Registro`" 2>&1`""
     return $LASTEXITCODE -eq 0
 }
 
@@ -48,6 +49,12 @@ function Update-Repositorio([string] $Nome) {
         (Invoke-Registrado $registro "$git push origin HEAD:main")
     if ($enviou) { return 'enviado' }
     return "não enviado: o git recusou; veja $registro"
+}
+
+$registroDoNucleo = Join-Path $Raiz 'registros\br-legislacao-nucleo.log'
+$nucleo = Join-Path $Raiz 'repositorios\br-legislacao-nucleo'
+if (-not (Invoke-Registrado $registroDoNucleo "git -C `"$nucleo`" pull --ff-only")) {
+    Write-Host "Aviso: o conversor não foi atualizado; veja $registroDoNucleo"
 }
 
 if (-not $Repositorios) {
