@@ -72,3 +72,12 @@ def test_pagina_com_pdf_exige_padrao_do_arquivo(tmp_path: Path) -> None:
 
     with pytest.raises(ErroCatalogo, match="padrao_arquivo_pdf"):
         ler_catalogo_normas(gravar_catalogo(tmp_path, conteudo))
+
+
+def test_recusa_intervalo_de_paginas_malformado(tmp_path: Path) -> None:
+    (tmp_path / "normas.toml").write_text(
+        FICHA_VALIDA + 'paginas = "dois a três"\n', encoding="utf-8"
+    )
+
+    with pytest.raises(ErroCatalogo, match="paginas"):
+        ler_catalogo_normas(tmp_path)

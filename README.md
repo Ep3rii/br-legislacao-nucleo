@@ -32,7 +32,7 @@ O sufixo `-rep2` indica um rótulo que a própria fonte repete.
 
 ## Como decide o que publicar
 
-- **Redação vigente.** Para leis federais, usa a compilação dos dados abertos do Senado ou o texto articulado do [normas.leg.br](https://normas.leg.br). O campo `versao_texto` diz se o texto é `compilada`, `original` ou `publicada_pelo_orgao`, e o texto original leva um aviso no início. Trechos riscados em páginas HTML são omitidos.
+- **Redação vigente.** Para leis federais, usa a compilação dos dados abertos do Senado ou o texto articulado do [normas.leg.br](https://normas.leg.br). O campo `versao_texto` diz se o texto é `compilada`, `original` ou `publicada_pelo_orgao`, e o texto original leva um aviso no início. Trechos riscados são omitidos, tanto em HTML quanto em PDF. No PDF, onde a nota "(Revogado...)" vem depois do risco, a marca `[redação revogada omitida]` ocupa o lugar do trecho.
 - **Norma certa.** Cada ficha declara um trecho que precisa aparecer no início do texto, como `10.406` no Código Civil. Sem ele, nada é gravado.
 - **Nada se perde.** A coleta falha se algum parágrafo do Markdown, fora os títulos de divisão, não estiver no JSONL.
 - **Só mudança real.** O arquivo só é regravado quando o conteúdo muda. Assim o histórico do Git mostra as alterações da norma.
@@ -69,7 +69,19 @@ Campos opcionais:
 | `seletor_css` | Parte da página que contém a norma |
 | `versao_texto` | `compilada` ou `original`, quando a fonte não informa |
 | `inicio_do_corpo` | Linha em que começa a norma, quando ela vem depois do ato que a aprovou (CLT) |
+| `paginas` | Intervalo do PDF que contém a norma, como `2-37` |
+| `recorte_inicio`, `recorte_fim` | Primeira linha da norma e primeira linha do ato seguinte, em edição de Diário Oficial |
 | `trecho_ignorado` | Texto de navegação a remover, como "VEJA MAIS" |
+
+### Normas salvas pelo navegador
+
+Alguns órgãos publicam a norma, mas não aceitam programas. Nesse caso, uma pessoa baixa o arquivo no navegador e o salva como `<id da norma>.pdf` ou `<id da norma>.html`:
+
+```bash
+br-legislacao coletar --raiz . --entrada PASTA --exigir-todas
+```
+
+O coletor usa o arquivo salvo no lugar da rede e mantém `url_oficial` como fonte. Com `--exigir-todas`, o comando devolve erro se qualquer norma falhar. No Windows, [ferramentas/atualizar.ps1](ferramentas/atualizar.ps1) coleta, confere e envia todos os repositórios.
 
 ## Repositórios que usam o núcleo
 

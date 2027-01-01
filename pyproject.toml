@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 authors = [{ name = "Euzébio" }]
-dependencies = ["beautifulsoup4>=4.13", "html5lib>=1.1", "pypdf>=6.0"]
+dependencies = ["beautifulsoup4>=4.13", "html5lib>=1.1", "pdfplumber>=0.11", "pypdf>=6.0"]
 
 [project.optional-dependencies]
 dev = ["mypy>=1.15", "pytest>=8.3", "ruff>=0.12"]
@@ -30,7 +30,7 @@ strict = true
 files = ["src", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["html5lib.*"]
+module = ["html5lib.*", "pdfplumber.*"]
 ignore_missing_imports = true
 
 [tool.ruff]

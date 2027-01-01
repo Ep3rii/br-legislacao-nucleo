@@ -8,6 +8,7 @@ from br_legislacao_nucleo.conversao.extrator_texto_articulado import (
 )
 from br_legislacao_nucleo.conversao.extrator_texto_html import extrair_paragrafos_html
 from br_legislacao_nucleo.conversao.extrator_texto_pdf import extrair_paragrafos_pdf
+from br_legislacao_nucleo.conversao.recorte_edicao import RecorteEdicao
 from br_legislacao_nucleo.conversao.seletor_link_pdf import selecionar_link_pdf
 from br_legislacao_nucleo.conversao.seletor_publicacao_senado import selecionar_publicacao_senado
 from br_legislacao_nucleo.conversao.texto_extraido import TextoExtraido
@@ -47,12 +48,12 @@ class ObtentorTextoNorma:
         return TextoObtido(ficha.url_oficial, extraido, VersaoTexto.PUBLICADA_PELO_ORGAO)
 
     def _obter_de_pdf(self, ficha: FichaNorma) -> TextoObtido:
-        return self._baixar_pdf(ficha.url_oficial)
+        return self._baixar_pdf(ficha, ficha.url_oficial)
 
     def _obter_de_pagina_com_pdf(self, ficha: FichaNorma) -> TextoObtido:
         pagina = self._cliente_http.baixar(ficha.url_oficial)
         padrao = ficha.padrao_arquivo_pdf or ""
-        return self._baixar_pdf(selecionar_link_pdf(pagina.corpo, pagina.url_final, padrao))
+        return self._baixar_pdf(ficha, selecionar_link_pdf(pagina.corpo, pagina.url_final, padrao))
 
     def _obter_do_senado(self, ficha: FichaNorma) -> TextoObtido:
         publicacao = selecionar_publicacao_senado(
@@ -72,6 +73,7 @@ class ObtentorTextoNorma:
         )
         return TextoObtido(ficha.url_oficial, extraido, VersaoTexto.COMPILADA)
 
-    def _baixar_pdf(self, url: str) -> TextoObtido:
-        extraido = extrair_paragrafos_pdf(self._cliente_http.baixar(url).corpo)
+    def _baixar_pdf(self, ficha: FichaNorma, url: str) -> TextoObtido:
+        recorte = RecorteEdicao(ficha.paginas, ficha.recorte_inicio, ficha.recorte_fim)
+        extraido = extrair_paragrafos_pdf(self._cliente_http.baixar(url).corpo, recorte)
         return TextoObtido(url, extraido, VersaoTexto.PUBLICADA_PELO_ORGAO)

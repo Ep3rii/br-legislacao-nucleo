@@ -9,6 +9,8 @@ from br_legislacao_nucleo.conversao.formatador_linhas_tabulares import (
     formatar_linhas_tabulares,
 )
 from br_legislacao_nucleo.conversao.normalizador_grafia import normalizar_grafia
+from br_legislacao_nucleo.conversao.recorte_edicao import EDICAO_INTEIRA, RecorteEdicao
+from br_legislacao_nucleo.conversao.texto_extraido import MARCA_DE_OMISSAO
 from br_legislacao_nucleo.conversao.tipo_bloco import TipoBloco
 
 _NUMERO_DE_PAGINA = re.compile(r"(página\s+)?\d{1,4}(\s+de\s+\d{1,4})?", re.IGNORECASE)
@@ -20,16 +22,19 @@ _PONTUACAO_E_ESPACOS = re.compile(r"[\W_]+")
 _ALGARISMOS = re.compile(r"\d+")
 
 
-def reconstruir_paragrafos_pdf(paginas: list[str]) -> list[str]:
+def reconstruir_paragrafos_pdf(
+    paginas: list[str], recorte: RecorteEdicao = EDICAO_INTEIRA
+) -> list[str]:
     linhas_por_pagina = [_ler_linhas(pagina) for pagina in paginas]
     cabecalhos = _identificar_cabecalhos(linhas_por_pagina)
-    linhas_de_texto = (
+    linhas_de_texto = [
         linha
         for linhas in linhas_por_pagina
         for linha in linhas
         if _mascarar_numeros(linha) not in cabecalhos and not _NUMERO_DE_PAGINA.fullmatch(linha)
-    )
-    paragrafos = _reunir_linhas(formatar_linhas_tabulares(linhas_de_texto))
+    ]
+    linhas_da_norma = recorte.recortar_linhas(linhas_de_texto)
+    paragrafos = _reunir_linhas(formatar_linhas_tabulares(linhas_da_norma))
     return _descartar_sumario(paragrafos)
 
 
@@ -49,6 +54,7 @@ def _identificar_cabecalhos(linhas_por_pagina: list[list[str]]) -> set[str]:
             _mascarar_numeros(linha)
             for linha in linhas
             if identificar_tipo_bloco(linha) is TipoBloco.TEXTO
+            and not linha.startswith(MARCA_DE_OMISSAO)
         }
     )
     metade = len(linhas_por_pagina) / 2
@@ -95,7 +101,7 @@ def _reunir_linhas(linhas: Iterable[str]) -> list[str]:
 
 
 def _inicia_paragrafo(linha: str, anterior: str) -> bool:
-    if identificar_tipo_bloco(linha) is not TipoBloco.TEXTO:
+    if linha.startswith(MARCA_DE_OMISSAO) or identificar_tipo_bloco(linha) is not TipoBloco.TEXTO:
         return True
     if identificar_tipo_bloco(anterior).eh_divisao and _eh_so_rotulo(anterior):
         return True

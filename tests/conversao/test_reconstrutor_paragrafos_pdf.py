@@ -1,4 +1,6 @@
 from br_legislacao_nucleo.conversao.reconstrutor_paragrafos_pdf import reconstruir_paragrafos_pdf
+from br_legislacao_nucleo.conversao.recorte_edicao import RecorteEdicao
+from br_legislacao_nucleo.conversao.texto_extraido import MARCA_DE_OMISSAO
 
 
 def test_une_linhas_quebradas_ate_o_proximo_dispositivo() -> None:
@@ -75,3 +77,17 @@ def test_reconhece_sumario_escrito_com_outra_grafia() -> None:
     pagina = "12.1 Princípios Gerais\n12.2 Arranjo físico\n12.1 Princípios gerais.\n12.1.1 Esta NR."
 
     assert reconstruir_paragrafos_pdf([pagina]) == ["12.1 Princípios gerais.", "12.1.1 Esta NR."]
+
+
+def test_rodape_e_reconhecido_na_edicao_inteira_antes_do_recorte() -> None:
+    paginas = [f"ATO {letra}\nTexto do ato {letra}.\nDiário * Nº 348" for letra in "ABCDE"]
+
+    paragrafos = reconstruir_paragrafos_pdf(paginas, RecorteEdicao(inicio="ATO B", fim="ATO C"))
+
+    assert paragrafos == ["ATO B Texto do ato B."]
+
+
+def test_marca_de_omissao_em_varias_paginas_nao_e_cabecalho() -> None:
+    paginas = [f"{letra}) item vigente;\n{MARCA_DE_OMISSAO}" for letra in "abcd"]
+
+    assert reconstruir_paragrafos_pdf(paginas).count(MARCA_DE_OMISSAO) == len(paginas)
