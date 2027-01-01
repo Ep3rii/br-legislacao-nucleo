@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from br_legislacao_nucleo.aplicacao.texto_obtido import TextoObtido
 from br_legislacao_nucleo.catalogo.ficha_norma import FichaNorma
 from br_legislacao_nucleo.catalogo.formato_fonte import FormatoFonte
@@ -8,6 +10,7 @@ from br_legislacao_nucleo.conversao.extrator_texto_articulado import (
 )
 from br_legislacao_nucleo.conversao.extrator_texto_html import extrair_paragrafos_html
 from br_legislacao_nucleo.conversao.extrator_texto_pdf import extrair_paragrafos_pdf
+from br_legislacao_nucleo.conversao.leitor_transcricao import ler_transcricao
 from br_legislacao_nucleo.conversao.recorte_edicao import RecorteEdicao
 from br_legislacao_nucleo.conversao.seletor_link_pdf import selecionar_link_pdf
 from br_legislacao_nucleo.conversao.seletor_publicacao_senado import selecionar_publicacao_senado
@@ -26,14 +29,16 @@ _MOLDURA_DO_SENADO = {
 class ObtentorTextoNorma:
     """Segue o caminho de cada formato de fonte até o texto da norma."""
 
-    def __init__(self, cliente_http: ClienteHttp) -> None:
+    def __init__(self, cliente_http: ClienteHttp, pasta_transcricoes: Path) -> None:
         self._cliente_http = cliente_http
+        self._pasta_transcricoes = pasta_transcricoes
         self._caminhos = {
             FormatoFonte.HTML: self._obter_de_html,
             FormatoFonte.PDF: self._obter_de_pdf,
             FormatoFonte.PAGINA_COM_PDF: self._obter_de_pagina_com_pdf,
             FormatoFonte.DADOS_ABERTOS_SENADO: self._obter_do_senado,
             FormatoFonte.ARTICULADO_NORMAS_LEG: self._obter_articulado,
+            FormatoFonte.TRANSCRICAO: self._obter_de_transcricao,
         }
 
     def obter(self, ficha: FichaNorma) -> TextoObtido:
@@ -72,6 +77,10 @@ class ObtentorTextoNorma:
             self._cliente_http.baixar(ficha.url_oficial).corpo
         )
         return TextoObtido(ficha.url_oficial, extraido, VersaoTexto.COMPILADA)
+
+    def _obter_de_transcricao(self, ficha: FichaNorma) -> TextoObtido:
+        extraido = ler_transcricao(self._pasta_transcricoes, ficha.id)
+        return TextoObtido(ficha.url_oficial, extraido, VersaoTexto.PUBLICADA_PELO_ORGAO)
 
     def _baixar_pdf(self, ficha: FichaNorma, url: str) -> TextoObtido:
         recorte = RecorteEdicao(ficha.paginas, ficha.recorte_inicio, ficha.recorte_fim)

@@ -1,6 +1,7 @@
 import logging
 from collections.abc import Callable
 from datetime import date
+from pathlib import Path
 
 from br_legislacao_nucleo.aplicacao.obtentor_texto_norma import ObtentorTextoNorma
 from br_legislacao_nucleo.aplicacao.verificador_cobertura import verificar_cobertura
@@ -27,11 +28,12 @@ class ColetorNormas:
     def __init__(
         self,
         cliente_http: ClienteHttp,
+        pasta_transcricoes: Path,
         repositorio_textos: RepositorioTextos,
         data_atual: Callable[[], date],
         registrador: logging.Logger,
     ) -> None:
-        self._obtentor_texto = ObtentorTextoNorma(cliente_http)
+        self._obtentor_texto = ObtentorTextoNorma(cliente_http, pasta_transcricoes)
         self._repositorio_textos = repositorio_textos
         self._data_atual = data_atual
         self._registrador = registrador

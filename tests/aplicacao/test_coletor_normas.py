@@ -52,6 +52,7 @@ def montar_coletor(raiz: Path, corpo: bytes | ErroColeta, dia: int = 1) -> Colet
 def montar_coletor_com_cliente(raiz: Path, cliente_http: ClienteHttp, dia: int) -> ColetorNormas:
     return ColetorNormas(
         cliente_http=cliente_http,
+        pasta_transcricoes=raiz / "transcricoes",
         repositorio_textos=RepositorioTextos(raiz),
         data_atual=lambda: date(2026, 1, dia),
         registrador=logging.getLogger("teste"),

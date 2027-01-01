@@ -12,8 +12,13 @@ PASTA_JSONL = Path("textos/jsonl")
 _HASH_NO_CABECALHO = re.compile(r'^sha256_conteudo: "([0-9a-f]{64})"$', re.MULTILINE)
 _AVISO = "> Cópia para consulta e leitura por IAs. Não substitui a publicação oficial."
 _AVISO_ORIGINAL = (
-    f"{_AVISO}\n>\n> **Texto da publicação original.** Ele pode ter sido alterado ou revogado "
+    "> **Texto da publicação original.** Ele pode ter sido alterado ou revogado "
     "depois; confira a versão vigente na fonte oficial."
+)
+_AVISO_OCR = (
+    "> **Texto lido por OCR de um documento digitalizado.** Pode haver erros de leitura, inclusive "
+    "em números e valores; confira no [documento original]({url}) antes de usar. Os trechos "
+    "`[nota da transcrição: ...]` não fazem parte da norma."
 )
 
 
@@ -27,8 +32,7 @@ class RepositorioTextos:
         Sem essa comparação, a data da coleta mudaria todos os arquivos a cada execução e
         esconderia, no histórico do Git, as alterações reais da lei.
         """
-        aviso = _AVISO_ORIGINAL if texto.versao_texto is VersaoTexto.ORIGINAL else _AVISO
-        corpo = f"# {texto.ficha.titulo}\n\n{aviso}\n\n{texto.markdown}"
+        corpo = f"# {texto.ficha.titulo}\n\n{_montar_aviso(texto)}\n\n{texto.markdown}"
         jsonl = "".join(_serializar_artigo(artigo, texto) for artigo in texto.artigos)
         resumo = hashlib.sha256(f"{corpo}{jsonl}".encode()).hexdigest()
         arquivo_markdown = self._raiz / PASTA_MARKDOWN / f"{texto.ficha.id}.md"
@@ -37,6 +41,20 @@ class RepositorioTextos:
         _escrever(arquivo_markdown, f"{_montar_cabecalho(texto, resumo)}\n{corpo}")
         _escrever(self._raiz / PASTA_JSONL / f"{texto.ficha.id}.jsonl", jsonl)
         return True
+
+
+def _montar_aviso(texto: TextoConvertido) -> str:
+    avisos = [_AVISO]
+    if texto.lido_por_ocr:
+        avisos.append(_AVISO_OCR.format(url=texto.url_texto))
+    if texto.versao_texto is VersaoTexto.ORIGINAL:
+        avisos.append(_AVISO_ORIGINAL)
+    return "\n>\n".join(avisos)
+
+
+def _marcar_ocr(texto: TextoConvertido) -> dict[str, bool]:
+    """O campo só existe nos textos lidos por OCR, para não regravar todos os demais."""
+    return {"lido_por_ocr": True} if texto.lido_por_ocr else {}
 
 
 def _ler_hash_gravado(arquivo: Path) -> str | None:
@@ -61,6 +79,7 @@ def _montar_cabecalho(texto: TextoConvertido, resumo: str) -> str:
         "tema": ficha.tema,
         "data_ato": texto.data_ato.isoformat() if texto.data_ato else None,
         "versao_texto": texto.versao_texto.value,
+        **_marcar_ocr(texto),
         "fonte": texto.url_texto,
         "coletado_em": texto.coletado_em.isoformat(),
         "trechos_jsonl": len(texto.artigos),
@@ -87,6 +106,7 @@ def _serializar_artigo(artigo: ArtigoNorma, texto: TextoConvertido) -> str:
         "total_partes": artigo.total_partes,
         "revogado": artigo.revogado,
         "versao_texto": texto.versao_texto.value,
+        **_marcar_ocr(texto),
         "fonte": texto.url_texto,
     }
     return json.dumps(campos, ensure_ascii=False) + "\n"

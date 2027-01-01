@@ -77,6 +77,7 @@ def _coletar_normas(
 ) -> list[ResultadoColeta]:
     coletor = ColetorNormas(
         cliente_http=cliente_http,
+        pasta_transcricoes=raiz / "transcricoes",
         repositorio_textos=RepositorioTextos(raiz),
         data_atual=date.today,
         registrador=criar_registrador_json("br_legislacao"),

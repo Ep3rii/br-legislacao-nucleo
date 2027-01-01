@@ -27,6 +27,7 @@ Para o repositório inteiro:
 | `contexto` | Início do artigo, repetido a partir da segunda parte |
 | `revogado` | `true` quando todo o artigo ou item está revogado, ou a súmula foi cancelada |
 | `versao_texto`, `fonte` | Situação do texto e endereço oficial |
+| `lido_por_ocr` | `true` nos textos lidos de documento digitalizado; ausente nos demais |
 
 O sufixo `-rep2` indica um rótulo que a própria fonte repete.
 
@@ -64,7 +65,7 @@ Campos opcionais:
 
 | Campo | Uso |
 |---|---|
-| `formato` | `html` (padrão), `pdf`, `pagina_com_pdf`, `dados_abertos_senado`, `articulado_normas_leg` ou `somente_link`, que só entra no índice |
+| `formato` | `html` (padrão), `pdf`, `pagina_com_pdf`, `dados_abertos_senado`, `articulado_normas_leg`, `transcricao` ([documentos digitalizados](#documentos-digitalizados)) ou `somente_link`, que só entra no índice |
 | `padrao_arquivo_pdf` | Expressão regular que identifica o PDF certo em `pagina_com_pdf` |
 | `seletor_css` | Parte da página que contém a norma |
 | `versao_texto` | `compilada` ou `original`, quando a fonte não informa |
@@ -82,6 +83,10 @@ br-legislacao coletar --raiz . --entrada PASTA --exigir-todas
 ```
 
 O coletor usa o arquivo salvo no lugar da rede e mantém `url_oficial` como fonte. Com `--exigir-todas`, o comando devolve erro se qualquer norma falhar. No Windows, [ferramentas/atualizar.ps1](ferramentas/atualizar.ps1) coleta, confere e envia todos os repositórios.
+
+### Documentos digitalizados
+
+Quando o órgão só publica a imagem da norma, o texto lido por OCR e conferido fica em `transcricoes/<id>.txt`, com um parágrafo por linha, e a ficha usa `formato = "transcricao"`. A fonte continua a ser `url_oficial`. O texto sai com um aviso de leitura por OCR e o link do original. Observações de quem transcreveu entram entre colchetes, como `[nota da transcrição: ...]`. Antes de salvar a transcrição, remova dados pessoais, como o CPF que aparece em assinaturas digitais.
 
 ## Repositórios que usam o núcleo
 
