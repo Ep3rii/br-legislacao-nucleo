@@ -6,6 +6,7 @@ from br_legislacao_nucleo.conversao.tipo_bloco import TipoBloco
 
 _NIVEIS = {
     TipoBloco.ARTIGO: 1,
+    TipoBloco.TITULO_TABELA: 1,
     TipoBloco.PARAGRAFO: 2,
     TipoBloco.INCISO: 3,
     TipoBloco.ALINEA: 4,

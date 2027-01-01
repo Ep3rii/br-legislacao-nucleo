@@ -112,7 +112,7 @@ acao = "revogar"
 dispositivo = ["II", "c)"]
 ```
 
-As ações são `substituir` (só o dispositivo), `substituir_bloco` (com o que está dentro dele), `acrescentar` (depois do dispositivo indicado), `revogar` e `anotar`. Sem `dispositivo`, a ação vale para o caput ou, em `substituir_bloco`, `acrescentar` e `revogar`, para o artigo inteiro. Um dispositivo que não existe no texto interrompe a coleta da norma.
+As ações são `substituir` (só o dispositivo), `substituir_bloco` (com o que está dentro dele), `acrescentar` (depois do dispositivo indicado), `revogar` e `anotar`. Sem `dispositivo`, a ação vale para o caput ou, em `substituir_bloco`, `acrescentar` e `revogar`, para o artigo inteiro. Para trocar uma tabela, deixe `artigo` vazio e use `dispositivo = ["TABELA 2"]`. Em `revogar`, `texto` é opcional e mantém o nome do que foi revogado. Um dispositivo que não existe no texto interrompe a coleta da norma.
 
 ## Repositórios que usam o núcleo
 

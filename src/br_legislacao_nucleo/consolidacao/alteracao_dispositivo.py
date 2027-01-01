@@ -10,7 +10,7 @@ class AlteracaoDispositivo:
     `dispositivo` é o caminho dentro do artigo, como ("I", "b)"); vazio indica o caput ou, em
     `substituir_bloco`, `acrescentar` e `revogar`, o artigo inteiro. Em `acrescentar`,
     é o dispositivo depois do qual o texto entra. `artigo` vazio procura no documento inteiro,
-    para itens de listas anexas.
+    para tabelas e itens de listas anexas. Em `revogar`, `texto` guarda o nome do dispositivo.
     """
 
     lei: str

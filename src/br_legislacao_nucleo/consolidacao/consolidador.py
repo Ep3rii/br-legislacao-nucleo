@@ -8,7 +8,9 @@ from br_legislacao_nucleo.consolidacao.localizador_dispositivo import (
     localizar_dispositivo,
     medir_nivel,
 )
+from br_legislacao_nucleo.conversao.classificador_blocos import identificar_tipo_bloco
 from br_legislacao_nucleo.conversao.erro_conversao import ErroConversao
+from br_legislacao_nucleo.conversao.tipo_bloco import TipoBloco
 
 _ROTULO = re.compile(
     r"Art\. ?[\d.]+º?(?:-[A-Z])?\.?|§ ?\d+º?(?:-[A-Z])?|Parágrafo único\.?"
@@ -47,14 +49,21 @@ def _reescrever(bloco: list[str], alteracao: AlteracaoDispositivo) -> list[str]:
         case AcaoAlteracao.ACRESCENTAR:
             return [*bloco, *_assinar(novas, "Incluído", alteracao.lei)]
         case AcaoAlteracao.REVOGAR:
-            return [f"{_ler_rotulo(bloco[0])} (Revogado pela {alteracao.lei})"]
+            nome = alteracao.texto.strip() or _ler_rotulo(bloco[0])
+            return [f"{nome} (Revogado pela {alteracao.lei})"]
         case AcaoAlteracao.ANOTAR:
             nota = f"[nota da consolidação: {alteracao.texto.strip()} ({alteracao.lei})]"
             return [bloco[0], nota, *bloco[1:]]
 
 
 def _assinar(linhas: Iterable[str], verbo: str, lei: str) -> list[str]:
-    return [f"{linha} ({verbo} pela {lei})" for linha in linhas]
+    # Uma assinatura depois da última barra faria a linha deixar de ser da tabela.
+    return [
+        linha
+        if identificar_tipo_bloco(linha) is TipoBloco.LINHA_TABELA
+        else f"{linha} ({verbo} pela {lei})"
+        for linha in linhas
+    ]
 
 
 def _contar_linhas_proprias(bloco: Sequence[str]) -> int:
