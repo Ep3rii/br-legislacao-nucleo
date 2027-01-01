@@ -40,7 +40,7 @@ _PADROES: tuple[tuple[TipoBloco, re.Pattern[str]], ...] = (
     (TipoBloco.ALINEA, re.compile(r"[a-z]{1,2}(?:-[A-Z])?\)")),
     # Minúscula depois do número indica remissão quebrada entre linhas: "no item / 10.10 desta NR".
     (TipoBloco.ITEM, re.compile(r"\d+(?:\.\d+)+\.?\s(?![a-zà-ú])")),
-    (TipoBloco.TITULO_TABELA, re.compile(rf"TABELA\s+{_NUMERO}\s+[-–]\s")),
+    (TipoBloco.TITULO_TABELA, re.compile(rf"TABELA\s+(?:{_NUMERO}|\d+)\s+[-–]\s")),
     (TipoBloco.LINHA_TABELA, re.compile(r"\|.*\|$")),
 )
 # Acima disso, o parágrafo é texto corrido que começa como uma divisão ou como o nome dela.
