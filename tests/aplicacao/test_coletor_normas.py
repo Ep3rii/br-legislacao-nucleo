@@ -6,6 +6,8 @@ from pathlib import Path
 
 from br_legislacao_nucleo.aplicacao.coletor_normas import ColetorNormas
 from br_legislacao_nucleo.catalogo.ficha_norma import FichaNorma
+from br_legislacao_nucleo.catalogo.formato_fonte import FormatoFonte
+from br_legislacao_nucleo.coleta.cliente_http import ClienteHttp
 from br_legislacao_nucleo.coleta.erro_coleta import ErroColeta
 from br_legislacao_nucleo.coleta.resposta_http import RespostaHttp
 from br_legislacao_nucleo.publicacao.repositorio_textos import RepositorioTextos
@@ -25,6 +27,14 @@ PAGINA = (
 ).encode()
 
 
+class ClienteHttpPorEndereco:
+    def __init__(self, corpos: dict[str, bytes]) -> None:
+        self.corpos = corpos
+
+    def baixar(self, url: str) -> RespostaHttp:
+        return RespostaHttp(url_final=url, corpo=self.corpos[url])
+
+
 class ClienteHttpFixo:
     def __init__(self, corpo: bytes | ErroColeta) -> None:
         self.corpo = corpo
@@ -36,8 +46,12 @@ class ClienteHttpFixo:
 
 
 def montar_coletor(raiz: Path, corpo: bytes | ErroColeta, dia: int = 1) -> ColetorNormas:
+    return montar_coletor_com_cliente(raiz, ClienteHttpFixo(corpo), dia)
+
+
+def montar_coletor_com_cliente(raiz: Path, cliente_http: ClienteHttp, dia: int) -> ColetorNormas:
     return ColetorNormas(
-        cliente_http=ClienteHttpFixo(corpo),
+        cliente_http=cliente_http,
         repositorio_textos=RepositorioTextos(raiz),
         data_atual=lambda: date(2026, 1, dia),
         registrador=logging.getLogger("teste"),
@@ -90,3 +104,23 @@ def test_remove_trecho_de_navegacao_indicado_na_ficha(tmp_path: Path) -> None:
 
     markdown = (tmp_path / "textos/markdown/lei-teste.md").read_text(encoding="utf-8")
     assert "VEJA MAIS" not in markdown
+
+
+def test_publicacao_original_do_senado_recebe_aviso(tmp_path: Path) -> None:
+    ficha = replace(FICHA, formato=FormatoFonte.DADOS_ABERTOS_SENADO)
+    publicacao = {"tipo": "PUB", "idBinario": "7", "temTexto": "S"}
+    documento = {"id": "5", "publicacoes": {"publicacao": publicacao}}
+    cliente_http = ClienteHttpPorEndereco({
+        ficha.url_oficial: json.dumps({
+            "DetalheDocumento": {"documentos": {"documento": documento}}
+        }).encode(),
+        "https://legis.senado.leg.br/norma/5/publicacao/7": b"<title>Resumo</title>"
+        b"<div id='conteudoPrincipal'><a>[Detalhes da Norma]</a>" + PAGINA + b"</div>",
+    })
+    resultado = montar_coletor_com_cliente(tmp_path, cliente_http, 1).coletar(ficha)
+
+    markdown = (tmp_path / "textos/markdown/lei-teste.md").read_text(encoding="utf-8")
+    assert resultado.situacao is SituacaoColeta.ATUALIZADA
+    assert 'versao_texto: "original"' in markdown
+    assert "pode ter sido alterado" in markdown
+    assert "Detalhes da Norma" not in markdown

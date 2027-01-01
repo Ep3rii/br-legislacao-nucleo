@@ -4,12 +4,17 @@ import re
 from pathlib import Path
 
 from br_legislacao_nucleo.conversao.artigo_norma import ArtigoNorma
+from br_legislacao_nucleo.conversao.versao_texto import VersaoTexto
 from br_legislacao_nucleo.publicacao.texto_convertido import TextoConvertido
 
 PASTA_MARKDOWN = Path("textos/markdown")
 PASTA_JSONL = Path("textos/jsonl")
 _HASH_NO_CABECALHO = re.compile(r'^sha256_conteudo: "([0-9a-f]{64})"$', re.MULTILINE)
 _AVISO = "> Cópia para consulta e leitura por IAs. Não substitui a publicação oficial."
+_AVISO_ORIGINAL = (
+    f"{_AVISO}\n>\n> **Texto da publicação original.** Ele pode ter sido alterado ou revogado "
+    "depois; confira a versão vigente na fonte oficial."
+)
 
 
 class RepositorioTextos:
@@ -22,7 +27,8 @@ class RepositorioTextos:
         Sem essa comparação, a data da coleta mudaria todos os arquivos a cada execução e
         esconderia, no histórico do Git, as alterações reais da lei.
         """
-        corpo = f"# {texto.ficha.titulo}\n\n{_AVISO}\n\n{texto.markdown}"
+        aviso = _AVISO_ORIGINAL if texto.versao_texto is VersaoTexto.ORIGINAL else _AVISO
+        corpo = f"# {texto.ficha.titulo}\n\n{aviso}\n\n{texto.markdown}"
         jsonl = "".join(_serializar_artigo(artigo, texto) for artigo in texto.artigos)
         resumo = hashlib.sha256(f"{corpo}{jsonl}".encode()).hexdigest()
         arquivo_markdown = self._raiz / PASTA_MARKDOWN / f"{texto.ficha.id}.md"
@@ -54,6 +60,7 @@ def _montar_cabecalho(texto: TextoConvertido, resumo: str) -> str:
         "especie": ficha.especie,
         "tema": ficha.tema,
         "data_ato": texto.data_ato.isoformat() if texto.data_ato else None,
+        "versao_texto": texto.versao_texto.value,
         "fonte": texto.url_texto,
         "coletado_em": texto.coletado_em.isoformat(),
         "artigos": len(texto.artigos),
@@ -73,6 +80,7 @@ def _serializar_artigo(artigo: ArtigoNorma, texto: TextoConvertido) -> str:
         "rotulo": artigo.rotulo,
         "hierarquia": artigo.hierarquia,
         "texto": artigo.texto,
+        "versao_texto": texto.versao_texto.value,
         "fonte": texto.url_texto,
     }
     return json.dumps(campos, ensure_ascii=False) + "\n"

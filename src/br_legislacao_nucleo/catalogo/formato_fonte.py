@@ -7,5 +7,7 @@ class FormatoFonte(StrEnum):
     HTML = "html"
     PDF = "pdf"
     PAGINA_COM_PDF = "pagina_com_pdf"
+    DADOS_ABERTOS_SENADO = "dados_abertos_senado"
+    ARTICULADO_NORMAS_LEG = "articulado_normas_leg"
     # A fonte recusa programas ou não tem endereço estável: a norma só entra no índice.
     SOMENTE_LINK = "somente_link"

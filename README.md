@@ -16,10 +16,10 @@ Para o repositório inteiro:
 
 ## Como decide o que publicar
 
-- **Redação vigente.** As páginas do Planalto mantêm a redação antiga riscada. O texto riscado é omitido, e a quantidade de trechos omitidos fica no cabeçalho.
+- **Redação vigente.** Para leis federais, usa a compilação dos dados abertos do Senado ou o texto articulado do [normas.leg.br](https://normas.leg.br). O campo `versao_texto` diz se o texto é `compilada`, `original` ou `publicada_pelo_orgao`, e o texto original leva um aviso no início. Trechos riscados em páginas HTML são omitidos.
 - **Norma certa.** Cada ficha declara um trecho que precisa aparecer no início do texto, como `10.406` no Código Civil. Sem ele, nada é gravado.
 - **Só mudança real.** O arquivo só é regravado quando o conteúdo muda. Assim o histórico do Git mostra as alterações da norma.
-- **Respeito ao órgão.** O `robots.txt` é obedecido, e falhas temporárias são repetidas com espera crescente.
+- **Respeito ao órgão.** O coletor se identifica, obedece ao `robots.txt` e não contorna bloqueios. Por isso o Planalto, que recusa programas, não é fonte de coleta.
 
 ## Uso
 
@@ -38,15 +38,16 @@ titulo = "Código Civil"
 especie = "lei"
 identificador = "Lei nº 10.406/2002"
 tema = "civil"
-url_oficial = "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm"
+url_oficial = "https://legis.senado.leg.br/dadosabertos/legislacao/lei/10406/2002.json"
 trecho_identificador = "10.406"
+formato = "dados_abertos_senado"
 ```
 
 Campos opcionais:
 
 | Campo | Uso |
 |---|---|
-| `formato` | `html` (padrão), `pdf`, `pagina_com_pdf` ou `somente_link`, que só entra no índice |
+| `formato` | `html` (padrão), `pdf`, `pagina_com_pdf`, `dados_abertos_senado`, `articulado_normas_leg` ou `somente_link`, que só entra no índice |
 | `padrao_arquivo_pdf` | Expressão regular que identifica o PDF certo em `pagina_com_pdf` |
 | `seletor_css` | Parte da página que contém a norma |
 | `trecho_ignorado` | Texto de navegação a remover, como "VEJA MAIS" |

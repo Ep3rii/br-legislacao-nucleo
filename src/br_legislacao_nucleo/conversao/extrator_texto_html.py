@@ -7,7 +7,7 @@ from br_legislacao_nucleo.conversao.normalizador_grafia import normalizar_grafia
 from br_legislacao_nucleo.conversao.texto_extraido import TextoExtraido
 
 _SEPARADOR = "\x1e"
-_ETIQUETAS_SEM_TEXTO_LEGAL = ["script", "style", "head", "noscript", "nav", "button"]
+_ETIQUETAS_SEM_TEXTO_LEGAL = ["script", "style", "head", "title", "noscript", "nav", "button"]
 _ETIQUETAS_DE_BLOCO = [
     *("p", "div", "li", "tr", "td", "th", "table", "blockquote", "center", "pre", "dd", "dt"),
     *("h1", "h2", "h3", "h4", "h5", "h6", "section", "article", "main"),
