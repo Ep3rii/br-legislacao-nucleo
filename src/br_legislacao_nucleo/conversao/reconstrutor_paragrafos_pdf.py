@@ -12,6 +12,7 @@ _NUMERO_DE_PAGINA = re.compile(r"(página\s+)?\d{1,4}(\s+de\s+\d{1,4})?", re.IGN
 _HIFEN_DE_QUEBRA = re.compile(r"[a-zà-ú]-$")
 _MINIMO_PAGINAS_PARA_CABECALHO = 4
 _LINHA_DE_SUMARIO = re.compile(r"\.{5,}\s*\d{1,4}\.?$")
+_MAXIMO_PALAVRAS_DO_ROTULO = 2
 _ALGARISMOS = re.compile(r"\d+")
 
 
@@ -85,9 +86,14 @@ def _reunir_linhas(linhas: Iterable[str]) -> list[str]:
 def _inicia_paragrafo(linha: str, anterior: str) -> bool:
     if identificar_tipo_bloco(linha) is not TipoBloco.TEXTO:
         return True
-    if identificar_tipo_bloco(anterior).eh_divisao:
+    if identificar_tipo_bloco(anterior).eh_divisao and _eh_so_rotulo(anterior):
         return True
     return anterior.endswith((".", ":", ";")) and linha[0].isupper()
+
+
+def _eh_so_rotulo(divisao: str) -> bool:
+    """Distingue "TÍTULO I", cujo nome vem na linha seguinte, de "TÍTULO I - DOS FINS"."""
+    return len(divisao.split()) <= _MAXIMO_PALAVRAS_DO_ROTULO
 
 
 def _emendar(inicio: str, continuacao: str) -> str:
