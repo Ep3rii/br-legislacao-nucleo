@@ -1,6 +1,8 @@
 import re
 from dataclasses import dataclass
+from pathlib import Path
 
+from br_legislacao_nucleo.catalogo.conferencia import Conferencia
 from br_legislacao_nucleo.catalogo.erro_catalogo import ErroCatalogo
 from br_legislacao_nucleo.catalogo.formato_fonte import FormatoFonte
 
@@ -33,13 +35,16 @@ class FichaNorma:
     paginas: str | None = None
     recorte_inicio: str | None = None
     recorte_fim: str | None = None
+    ente: str | None = None
+    conferencia: Conferencia | None = None
+    pendencias: tuple[str, ...] = ()
+    artigos_ausentes_no_original: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        # O id vira nome de arquivo e âncora de URL, daí o alfabeto restrito.
-        if not _PADRAO_ID.fullmatch(self.id):
-            raise ErroCatalogo(
-                f"id inválido: {self.id!r}; esperado minúsculas sem acento, números e hífens"
-            )
+        self._exigir_nome_de_arquivo("id", self.id)
+        if self.ente is not None:
+            self._exigir_nome_de_arquivo("ente", self.ente)
+            self._exigir_nome_de_arquivo("tema", self.tema)
         if not self.url_oficial.startswith(("https://", "http://")):
             raise ErroCatalogo(
                 f"ficha {self.id}: url_oficial {self.url_oficial!r}; esperado endereço http(s)"
@@ -54,4 +59,25 @@ class FichaNorma:
         if self.formato is FormatoFonte.PAGINA_COM_PDF and not self.padrao_arquivo_pdf:
             raise ErroCatalogo(
                 f"ficha {self.id}: formato {self.formato} exige o campo padrao_arquivo_pdf"
+            )
+
+    @property
+    def caminho(self) -> Path:
+        """Posição do texto em cada pasta de saída, sem a extensão do arquivo."""
+        return Path(self.ente, self.tema, self.id) if self.ente else Path(self.id)
+
+    @property
+    def secao(self) -> str:
+        return f"{self.ente} / {self.tema}" if self.ente else self.tema
+
+    @property
+    def lida_por_ocr(self) -> bool:
+        return self.formato in {FormatoFonte.TRANSCRICAO, FormatoFonte.CONSOLIDACAO}
+
+    def _exigir_nome_de_arquivo(self, campo: str, valor: str) -> None:
+        """Id, ente e tema viram nome de pasta ou arquivo e endereço, daí o alfabeto restrito."""
+        if not _PADRAO_ID.fullmatch(valor):
+            raise ErroCatalogo(
+                f"ficha {self.id}: {campo} inválido: {valor!r}; "
+                "esperado minúsculas sem acento, números e hífens"
             )

@@ -4,6 +4,7 @@ from br_legislacao_nucleo.aplicacao.texto_obtido import TextoObtido
 from br_legislacao_nucleo.catalogo.ficha_norma import FichaNorma
 from br_legislacao_nucleo.catalogo.formato_fonte import FormatoFonte
 from br_legislacao_nucleo.coleta.cliente_http import ClienteHttp
+from br_legislacao_nucleo.consolidacao.leitor_consolidacao import ler_consolidacao
 from br_legislacao_nucleo.conversao.erro_conversao import ErroConversao
 from br_legislacao_nucleo.conversao.extrator_texto_articulado import (
     extrair_paragrafos_articulados,
@@ -39,6 +40,7 @@ class ObtentorTextoNorma:
             FormatoFonte.DADOS_ABERTOS_SENADO: self._obter_do_senado,
             FormatoFonte.ARTICULADO_NORMAS_LEG: self._obter_articulado,
             FormatoFonte.TRANSCRICAO: self._obter_de_transcricao,
+            FormatoFonte.CONSOLIDACAO: self._obter_de_consolidacao,
         }
 
     def obter(self, ficha: FichaNorma) -> TextoObtido:
@@ -81,6 +83,10 @@ class ObtentorTextoNorma:
     def _obter_de_transcricao(self, ficha: FichaNorma) -> TextoObtido:
         extraido = ler_transcricao(self._pasta_transcricoes, ficha.id)
         return TextoObtido(ficha.url_oficial, extraido, VersaoTexto.PUBLICADA_PELO_ORGAO)
+
+    def _obter_de_consolidacao(self, ficha: FichaNorma) -> TextoObtido:
+        extraido = ler_consolidacao(self._pasta_transcricoes, ficha.id)
+        return TextoObtido(ficha.url_oficial, extraido, VersaoTexto.COMPILADA)
 
     def _baixar_pdf(self, ficha: FichaNorma, url: str) -> TextoObtido:
         recorte = RecorteEdicao(ficha.paginas, ficha.recorte_inicio, ficha.recorte_fim)

@@ -3,6 +3,7 @@ import json
 import re
 from pathlib import Path
 
+from br_legislacao_nucleo.catalogo.formato_fonte import FormatoFonte
 from br_legislacao_nucleo.conversao.artigo_norma import ArtigoNorma
 from br_legislacao_nucleo.conversao.versao_texto import VersaoTexto
 from br_legislacao_nucleo.publicacao.texto_convertido import TextoConvertido
@@ -14,6 +15,11 @@ _AVISO = "> Cópia para consulta e leitura por IAs. Não substitui a publicaçã
 _AVISO_ORIGINAL = (
     "> **Texto da publicação original.** Ele pode ter sido alterado ou revogado "
     "depois; confira a versão vigente na fonte oficial."
+)
+_AVISO_CONSOLIDACAO = (
+    "> **Consolidação feita por este projeto, sem valor oficial.** Parte do texto de publicação e "
+    "aplica as alterações posteriores, cada uma marcada com a lei de origem. Os trechos "
+    "`[nota da consolidação: ...]` não fazem parte da norma."
 )
 _AVISO_OCR = (
     "> **Texto lido por OCR de um documento digitalizado.** Pode haver erros de leitura, inclusive "
@@ -35,21 +41,37 @@ class RepositorioTextos:
         corpo = f"# {texto.ficha.titulo}\n\n{_montar_aviso(texto)}\n\n{texto.markdown}"
         jsonl = "".join(_serializar_artigo(artigo, texto) for artigo in texto.artigos)
         resumo = hashlib.sha256(f"{corpo}{jsonl}".encode()).hexdigest()
-        arquivo_markdown = self._raiz / PASTA_MARKDOWN / f"{texto.ficha.id}.md"
+        arquivo_markdown = self._raiz / PASTA_MARKDOWN / f"{texto.ficha.caminho}.md"
+        arquivo_jsonl = self._raiz / PASTA_JSONL / f"{texto.ficha.caminho}.jsonl"
         if _ler_hash_gravado(arquivo_markdown) == resumo:
             return False
         _escrever(arquivo_markdown, f"{_montar_cabecalho(texto, resumo)}\n{corpo}")
-        _escrever(self._raiz / PASTA_JSONL / f"{texto.ficha.id}.jsonl", jsonl)
+        _escrever(arquivo_jsonl, jsonl)
+        _apagar_copias(self._raiz / PASTA_MARKDOWN, arquivo_markdown)
+        _apagar_copias(self._raiz / PASTA_JSONL, arquivo_jsonl)
         return True
 
 
 def _montar_aviso(texto: TextoConvertido) -> str:
     avisos = [_AVISO]
+    if texto.ficha.formato is FormatoFonte.CONSOLIDACAO:
+        avisos.append(_AVISO_CONSOLIDACAO)
     if texto.lido_por_ocr:
         avisos.append(_AVISO_OCR.format(url=texto.url_texto))
     if texto.versao_texto is VersaoTexto.ORIGINAL:
         avisos.append(_AVISO_ORIGINAL)
     return "\n>\n".join(avisos)
+
+
+def _apagar_copias(pasta: Path, atual: Path) -> None:
+    """Uma norma que muda de ente ou tema não pode ficar também na pasta antiga."""
+    for arquivo in pasta.rglob(atual.name):
+        if arquivo != atual:
+            arquivo.unlink()
+
+
+def _marcar_ente(texto: TextoConvertido) -> dict[str, str]:
+    return {"ente": texto.ficha.ente} if texto.ficha.ente else {}
 
 
 def _marcar_ocr(texto: TextoConvertido) -> dict[str, bool]:
@@ -76,6 +98,7 @@ def _montar_cabecalho(texto: TextoConvertido, resumo: str) -> str:
         "titulo": ficha.titulo,
         "identificador": ficha.identificador,
         "especie": ficha.especie,
+        **_marcar_ente(texto),
         "tema": ficha.tema,
         "data_ato": texto.data_ato.isoformat() if texto.data_ato else None,
         "versao_texto": texto.versao_texto.value,
@@ -98,6 +121,7 @@ def _serializar_artigo(artigo: ArtigoNorma, texto: TextoConvertido) -> str:
         "tipo": artigo.tipo,
         "norma": texto.ficha.identificador,
         "titulo_norma": texto.ficha.titulo,
+        **_marcar_ente(texto),
         "rotulo": artigo.rotulo,
         "hierarquia": artigo.hierarquia,
         "contexto": artigo.contexto,

@@ -11,5 +11,7 @@ class FormatoFonte(StrEnum):
     ARTICULADO_NORMAS_LEG = "articulado_normas_leg"
     # Documento digitalizado: o texto lido por OCR fica em transcricoes/<id>.txt.
     TRANSCRICAO = "transcricao"
+    # Transcrição com as alterações posteriores aplicadas pelo roteiro consolidacoes/<id>.toml.
+    CONSOLIDACAO = "consolidacao"
     # A fonte recusa programas ou não tem endereço estável: a norma só entra no índice.
     SOMENTE_LINK = "somente_link"

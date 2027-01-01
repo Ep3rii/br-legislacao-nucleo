@@ -13,6 +13,7 @@ Para o repositório inteiro:
 
 - `llms.txt`: índice no padrão [llmstxt.org](https://llmstxt.org).
 - `relatorio-coleta.json`: o que foi verificado e o que falhou, com o motivo.
+- `organizacao/`: ficha de qualidade, pendências e ligações entre as normas, nos repositórios que adotam as [regras de extração](REGRAS_EXTRACAO.md).
 
 ### Campos do JSONL
 
@@ -27,6 +28,7 @@ Para o repositório inteiro:
 | `contexto` | Início do artigo, ou título e cabeçalho da tabela, repetido a partir da segunda parte |
 | `revogado` | `true` quando todo o artigo ou item está revogado, ou a súmula foi cancelada |
 | `versao_texto`, `fonte` | Situação do texto e endereço oficial |
+| `ente` | Estado ou município, quando a ficha informa |
 | `lido_por_ocr` | `true` nos textos lidos de documento digitalizado; ausente nos demais |
 
 O sufixo `-rep2` indica um rótulo que a própria fonte repete.
@@ -45,6 +47,7 @@ O sufixo `-rep2` indica um rótulo que a própria fonte repete.
 pip install "br-legislacao-nucleo @ git+https://github.com/Ep3rii/br-legislacao-nucleo@main"
 br-legislacao validar --raiz .   # confere o catálogo, sem rede
 br-legislacao coletar --raiz .   # baixa e converte
+br-legislacao organizar --raiz . # refaz a pasta organizacao/, sem rede
 ```
 
 Ficha mínima, em `catalogo/*.toml`:
@@ -65,13 +68,17 @@ Campos opcionais:
 
 | Campo | Uso |
 |---|---|
-| `formato` | `html` (padrão), `pdf`, `pagina_com_pdf`, `dados_abertos_senado`, `articulado_normas_leg`, `transcricao` ([documentos digitalizados](#documentos-digitalizados)) ou `somente_link`, que só entra no índice |
+| `formato` | `html` (padrão), `pdf`, `pagina_com_pdf`, `dados_abertos_senado`, `articulado_normas_leg`, `transcricao` ([documentos digitalizados](#documentos-digitalizados)), `consolidacao` ([leis alteradas](#leis-alteradas)) ou `somente_link`, que só entra no índice |
 | `padrao_arquivo_pdf` | Expressão regular que identifica o PDF certo em `pagina_com_pdf` |
 | `seletor_css` | Parte da página que contém a norma |
 | `versao_texto` | `compilada` ou `original`, quando a fonte não informa |
 | `inicio_do_corpo` | Linha em que começa a norma, quando ela vem depois do ato que a aprovou (CLT) |
 | `paginas` | Intervalo do PDF que contém a norma, como `2-37` |
 | `recorte_inicio`, `recorte_fim` | Primeira linha da norma e primeira linha do ato seguinte, em edição de Diário Oficial |
+| `ente` | Estado ou município, como `sao-luis`; separa os textos em pastas por ente e tema |
+| `conferencia` | `automatica` (padrão), `amostra` ou `integral`: quanto da transcrição foi comparado com a imagem |
+| `pendencias` | Lista do que falta na norma, como um anexo não transcrito |
+| `artigos_ausentes_no_original` | Lista de artigos que a própria publicação oficial pula |
 | `trecho_ignorado` | Texto de navegação a remover, como "VEJA MAIS" |
 
 ### Normas salvas pelo navegador
@@ -87,6 +94,22 @@ O coletor usa o arquivo salvo no lugar da rede e mantém `url_oficial` como font
 ### Documentos digitalizados
 
 Quando o órgão só publica a imagem da norma, o texto lido por OCR e conferido fica em `transcricoes/<id>.txt`, com um parágrafo por linha, e a ficha usa `formato = "transcricao"`. A fonte continua a ser `url_oficial`. O texto sai com um aviso de leitura por OCR e o link do original. A escrita do original é mantida, com os erros dela; quem transcreve aponta o possível erro em uma linha `[nota da transcrição: ...]`. Tabelas entram com uma linha de título, como `TABELA II-A - TAXAS`, e as linhas entre barras verticais. Antes de salvar a transcrição, remova dados pessoais, como o CPF que aparece em assinaturas digitais.
+
+### Leis alteradas
+
+Quando o órgão não publica o texto atualizado, o roteiro `consolidacoes/<id>.toml` aplica as alterações sobre uma transcrição, e a ficha usa `formato = "consolidacao"`:
+
+```toml
+base = "sao-luis-lei-6289-2017"
+
+[[alteracao]]
+lei = "Lei nº 6.940/2021"
+artigo = "342"
+acao = "revogar"
+dispositivo = ["II", "c)"]
+```
+
+As ações são `substituir` (só o dispositivo), `substituir_bloco` (com o que está dentro dele), `acrescentar` (depois do dispositivo indicado), `revogar` e `anotar`. Sem `dispositivo`, a ação vale para o caput ou, em `substituir_bloco`, `acrescentar` e `revogar`, para o artigo inteiro. Um dispositivo que não existe no texto interrompe a coleta da norma.
 
 ## Repositórios que usam o núcleo
 

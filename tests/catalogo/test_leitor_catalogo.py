@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from br_legislacao_nucleo.catalogo.conferencia import Conferencia
 from br_legislacao_nucleo.catalogo.erro_catalogo import ErroCatalogo
 from br_legislacao_nucleo.catalogo.formato_fonte import FormatoFonte
 from br_legislacao_nucleo.catalogo.leitor_catalogo import ler_catalogo_normas
@@ -81,3 +82,32 @@ def test_recusa_intervalo_de_paginas_malformado(tmp_path: Path) -> None:
 
     with pytest.raises(ErroCatalogo, match="paginas"):
         ler_catalogo_normas(tmp_path)
+
+
+def test_le_os_campos_de_organizacao(tmp_path: Path) -> None:
+    extras = (
+        'ente = "sao-luis"\nconferencia = "amostra"\n'
+        'pendencias = ["Falta o Anexo I."]\nartigos_ausentes_no_original = ["12"]\n'
+    )
+
+    (ficha,) = ler_catalogo_normas(gravar_catalogo(tmp_path, FICHA_VALIDA + extras))
+
+    assert ficha.conferencia is Conferencia.AMOSTRA
+    assert ficha.pendencias == ("Falta o Anexo I.",)
+    assert ficha.artigos_ausentes_no_original == ("12",)
+    assert ficha.caminho.as_posix() == "sao-luis/civil/codigo-civil"
+
+
+@pytest.mark.parametrize(
+    ("linha", "mensagem"),
+    [
+        ('conferencia = "talvez"', "talvez"),
+        ('pendencias = "texto solto"', "lista"),
+        ('ente = "São Luís"', "São Luís"),
+    ],
+)
+def test_campo_de_organizacao_invalido_e_recusado(
+    tmp_path: Path, linha: str, mensagem: str
+) -> None:
+    with pytest.raises(ErroCatalogo, match=mensagem):
+        ler_catalogo_normas(gravar_catalogo(tmp_path, FICHA_VALIDA + linha + "\n"))

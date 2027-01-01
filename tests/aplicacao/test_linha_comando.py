@@ -79,3 +79,27 @@ def test_exigir_todas_devolve_erro_quando_uma_norma_falha(tmp_path: Path) -> Non
     ])  # fmt: skip
 
     assert codigo == 1
+
+
+def test_coleta_organiza_o_repositorio_que_pede(tmp_path: Path) -> None:
+    montar_repositorio(tmp_path)
+    with (tmp_path / "catalogo/repositorio.toml").open("a", encoding="utf-8") as arquivo:
+        arquivo.write("organizar = true\n")
+
+    assert executar_linha_comando(["coletar", "--raiz", str(tmp_path)]) == 0
+    assert (tmp_path / "organizacao/PENDENCIAS.md").exists()
+
+
+def test_coleta_nao_organiza_sem_pedido(tmp_path: Path) -> None:
+    montar_repositorio(tmp_path)
+
+    assert executar_linha_comando(["coletar", "--raiz", str(tmp_path)]) == 0
+    assert not (tmp_path / "organizacao").exists()
+
+
+def test_comando_organizar_dispensa_a_coleta(tmp_path: Path) -> None:
+    montar_repositorio(tmp_path)
+
+    assert executar_linha_comando(["organizar", "--raiz", str(tmp_path)]) == 0
+    assert (tmp_path / "organizacao/qualidade.json").exists()
+    assert not (tmp_path / "relatorio-coleta.json").exists()

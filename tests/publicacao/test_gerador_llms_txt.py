@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 from br_legislacao_nucleo.catalogo.ficha_norma import FichaNorma
@@ -27,3 +28,9 @@ def test_agrupa_por_tema_e_distingue_texto_ausente(tmp_path: Path) -> None:
     assert indice.startswith("# Leis\n\n> Resumo.\n")
     assert "## civil\n\n- [A](textos/markdown/a.md): Lei nº 1" in indice
     assert "- [B](https://orgao.gov.br): Lei nº 1 (só na fonte oficial)" in indice
+
+
+def test_separa_as_secoes_por_ente(tmp_path: Path) -> None:
+    ficha = replace(criar_ficha("a", "tributario"), ente="sao-luis")
+
+    assert "## sao-luis / tributario" in gerar_llms_txt(tmp_path, "Leis", "Resumo.", [ficha])
