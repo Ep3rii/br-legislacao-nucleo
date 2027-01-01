@@ -43,3 +43,28 @@ def test_texto_corrido_depois_da_divisao_nao_vira_nome() -> None:
         "CAPÍTULO I",
         "Este capítulo foi revogado pela lei.",
     ]
+
+
+def test_nota_entre_parenteses_nao_vira_nome_da_divisao() -> None:
+    blocos = classificar_paragrafos(["PARTE ESPECIAL", "(Vide Lei nº 7.209)", "TÍTULO I", "DOS"])
+
+    assert [bloco.texto for bloco in blocos] == [
+        "PARTE ESPECIAL",
+        "(Vide Lei nº 7.209)",
+        "TÍTULO I - DOS",
+    ]
+
+
+def test_artigo_de_outra_lei_dentro_de_aspas_e_texto() -> None:
+    paragrafos = ['"TÍTULO IV', "CAPÍTULO III", "Art. 1.783-A. Novo.", '§ 1º Fim." (NR)', "Art. 9º"]
+
+    assert [bloco.tipo for bloco in classificar_paragrafos(paragrafos)] == [
+        *[TipoBloco.TEXTO] * 4,
+        TipoBloco.ARTIGO,
+    ]
+
+
+def test_aspas_sem_fechamento_nao_escondem_os_artigos_seguintes() -> None:
+    blocos = classificar_paragrafos(['"Art. 5º Aberto', "Art. 10. Próprio", '"Art. 6º Fechado."'])
+
+    assert blocos[1].tipo is TipoBloco.ARTIGO

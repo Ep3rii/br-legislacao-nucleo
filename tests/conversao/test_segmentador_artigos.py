@@ -31,3 +31,9 @@ def test_norma_sem_artigos_e_dividida_por_item_de_primeiro_nivel() -> None:
     blocos = classificar_paragrafos(["5.1 Objetivo", "5.1.1 Esta norma", "5.2 Campo"])
 
     assert [artigo.rotulo for artigo in segmentar_artigos("nr-05", blocos)] == ["5.1", "5.2"]
+
+
+def test_ancora_ignora_ponto_de_milhar() -> None:
+    (artigo,) = segmentar_artigos("cc", classificar_paragrafos(["Art. 1.240-A. Aquele que"]))
+
+    assert artigo.id == "cc#art-1240-a"

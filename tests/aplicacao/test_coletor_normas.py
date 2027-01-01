@@ -124,3 +124,11 @@ def test_publicacao_original_do_senado_recebe_aviso(tmp_path: Path) -> None:
     assert 'versao_texto: "original"' in markdown
     assert "pode ter sido alterado" in markdown
     assert "Detalhes da Norma" not in markdown
+
+
+def test_ficha_pode_declarar_que_o_arquivo_e_o_texto_original(tmp_path: Path) -> None:
+    ficha = replace(FICHA, versao_texto="original")
+    montar_coletor(tmp_path, PAGINA).coletar(ficha)
+
+    markdown = (tmp_path / "textos/markdown/lei-teste.md").read_text(encoding="utf-8")
+    assert "pode ter sido alterado" in markdown

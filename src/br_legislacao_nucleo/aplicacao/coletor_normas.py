@@ -13,6 +13,7 @@ from br_legislacao_nucleo.conversao.extrator_data_ato import extrair_data_ato
 from br_legislacao_nucleo.conversao.normalizador_grafia import normalizar_grafia
 from br_legislacao_nucleo.conversao.renderizador_markdown import renderizar_markdown
 from br_legislacao_nucleo.conversao.segmentador_artigos import segmentar_artigos
+from br_legislacao_nucleo.conversao.versao_texto import VersaoTexto
 from br_legislacao_nucleo.publicacao.repositorio_textos import RepositorioTextos
 from br_legislacao_nucleo.publicacao.resultado_coleta import ResultadoColeta
 from br_legislacao_nucleo.publicacao.situacao_coleta import SituacaoColeta
@@ -57,7 +58,7 @@ class ColetorNormas:
         return TextoConvertido(
             ficha=ficha,
             url_texto=obtido.url,
-            versao_texto=obtido.versao,
+            versao_texto=VersaoTexto(ficha.versao_texto or obtido.versao),
             markdown=renderizar_markdown(blocos),
             artigos=segmentar_artigos(ficha.id, blocos),
             data_ato=extrair_data_ato(

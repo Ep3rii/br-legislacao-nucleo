@@ -50,6 +50,7 @@ Campos opcionais:
 | `formato` | `html` (padrão), `pdf`, `pagina_com_pdf`, `dados_abertos_senado`, `articulado_normas_leg` ou `somente_link`, que só entra no índice |
 | `padrao_arquivo_pdf` | Expressão regular que identifica o PDF certo em `pagina_com_pdf` |
 | `seletor_css` | Parte da página que contém a norma |
+| `versao_texto` | `compilada` ou `original`, quando a fonte não informa |
 | `trecho_ignorado` | Texto de navegação a remover, como "VEJA MAIS" |
 
 ## Repositórios que usam o núcleo

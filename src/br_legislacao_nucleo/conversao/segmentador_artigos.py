@@ -8,6 +8,8 @@ from br_legislacao_nucleo.conversao.bloco_norma import BlocoNorma
 from br_legislacao_nucleo.conversao.rotulo_artigo import separar_rotulo_artigo
 from br_legislacao_nucleo.conversao.tipo_bloco import TipoBloco
 
+# Não alcança "5.1", que é o número de um item.
+_PONTO_DE_MILHAR = re.compile(r"(?<=\d)\.(?=\d{3}\b)")
 _ITEM_DE_PRIMEIRO_NIVEL = re.compile(r"(\d+\.\d+)\.?\s")
 
 
@@ -71,6 +73,6 @@ def _criar_artigo(
 
 
 def _gerar_ancora(rotulo: str) -> str:
-    sem_ordinal = rotulo.replace("º", "")
+    sem_ordinal = _PONTO_DE_MILHAR.sub("", rotulo.replace("º", ""))
     ascii_puro = unicodedata.normalize("NFKD", sem_ordinal).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "-", ascii_puro.lower()).strip("-")

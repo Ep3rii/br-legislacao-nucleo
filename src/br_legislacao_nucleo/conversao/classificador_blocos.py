@@ -1,5 +1,5 @@
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 
 from br_legislacao_nucleo.conversao.bloco_norma import BlocoNorma
 from br_legislacao_nucleo.conversao.tipo_bloco import TipoBloco
@@ -37,6 +37,9 @@ _PADROES: tuple[tuple[TipoBloco, re.Pattern[str]], ...] = (
 )
 # Acima disso, o parágrafo é texto corrido que começa como uma divisão ou como o nome dela.
 _MAXIMO_CARACTERES_DIVISAO = 250
+_ABRE_ASPAS = ('"', "“")
+_FECHA_ASPAS = re.compile(r"[\"”]\s*(?:\(NR\))?[.;]?$")
+_MAXIMO_PARAGRAFOS_CITADOS = 200
 
 
 def identificar_tipo_bloco(paragrafo: str) -> TipoBloco:
@@ -47,10 +50,12 @@ def identificar_tipo_bloco(paragrafo: str) -> TipoBloco:
 
 
 def classificar_paragrafos(paragrafos: Iterable[str]) -> list[BlocoNorma]:
+    sequencia = list(paragrafos)
+    citados = _localizar_citacoes(sequencia)
     blocos: list[BlocoNorma] = []
     aguarda_nome = False
-    for paragrafo in paragrafos:
-        tipo = identificar_tipo_bloco(paragrafo)
+    for indice, paragrafo in enumerate(sequencia):
+        tipo = TipoBloco.TEXTO if indice in citados else identificar_tipo_bloco(paragrafo)
         if aguarda_nome and _eh_nome_de_divisao(tipo, paragrafo):
             divisao = blocos.pop()
             blocos.append(BlocoNorma(divisao.tipo, f"{divisao.texto} - {paragrafo}"))
@@ -65,5 +70,26 @@ def _eh_nome_de_divisao(tipo: TipoBloco, paragrafo: str) -> bool:
     return (
         tipo is TipoBloco.TEXTO
         and len(paragrafo) <= _MAXIMO_CARACTERES_DIVISAO
+        and not paragrafo.startswith("(")
         and not paragrafo.endswith((".", ":", ";"))
     )
+
+
+def _localizar_citacoes(paragrafos: Sequence[str]) -> set[int]:
+    """Acha os parágrafos entre aspas: redação dada a outra lei, não dispositivo desta."""
+    citados: set[int] = set()
+    for inicio, paragrafo in enumerate(paragrafos):
+        if inicio not in citados and paragrafo.startswith(_ABRE_ASPAS):
+            citados.update(range(inicio, _achar_fim_da_citacao(paragrafos, inicio) + 1))
+    return citados
+
+
+def _achar_fim_da_citacao(paragrafos: Sequence[str], inicio: int) -> int:
+    """Devolve o próprio início quando as aspas não fecham, para não engolir o texto seguinte."""
+    limite = min(len(paragrafos), inicio + _MAXIMO_PARAGRAFOS_CITADOS)
+    for indice in range(inicio, limite):
+        if indice > inicio and paragrafos[indice].startswith(_ABRE_ASPAS):
+            return inicio
+        if _FECHA_ASPAS.search(paragrafos[indice]):
+            return indice
+    return inicio

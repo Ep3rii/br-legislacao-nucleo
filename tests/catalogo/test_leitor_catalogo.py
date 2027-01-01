@@ -55,6 +55,7 @@ def test_campo_desconhecido_e_recusado(tmp_path: Path) -> None:
         ('id = "codigo-civil"', 'id = "Código Civil"', "minúsculas"),
         ("https://www.planalto.gov.br", "ftp://www.planalto.gov.br", "http"),
         ('tema = "civil"', 'tema = "civil"\nformato = "docx"', "docx"),
+        ('tema = "civil"', 'tema = "civil"\nversao_texto = "antiga"', "antiga"),
     ],
 )
 def test_valor_invalido_informa_o_esperado(

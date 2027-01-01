@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from br_legislacao_nucleo.catalogo.erro_catalogo import ErroCatalogo
 from br_legislacao_nucleo.catalogo.formato_fonte import FormatoFonte
 
+_VERSOES_DECLARAVEIS = ("compilada", "original")
 _PADRAO_ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 
@@ -26,6 +27,7 @@ class FichaNorma:
     padrao_arquivo_pdf: str | None = None
     seletor_css: str | None = None
     trecho_ignorado: str | None = None
+    versao_texto: str | None = None
 
     def __post_init__(self) -> None:
         # O id vira nome de arquivo e âncora de URL, daí o alfabeto restrito.
@@ -36,6 +38,11 @@ class FichaNorma:
         if not self.url_oficial.startswith(("https://", "http://")):
             raise ErroCatalogo(
                 f"ficha {self.id}: url_oficial {self.url_oficial!r}; esperado endereço http(s)"
+            )
+        if self.versao_texto not in (None, *_VERSOES_DECLARAVEIS):
+            raise ErroCatalogo(
+                f"ficha {self.id}: versao_texto {self.versao_texto!r}; "
+                f"aceitos: {', '.join(_VERSOES_DECLARAVEIS)}"
             )
         if self.formato is FormatoFonte.PAGINA_COM_PDF and not self.padrao_arquivo_pdf:
             raise ErroCatalogo(

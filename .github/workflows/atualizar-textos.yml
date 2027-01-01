@@ -3,6 +3,11 @@ name: Atualizar textos (reutilizável)
 # Chamado pelos repositórios temáticos, para que a rotina exista em um lugar só.
 on:
   workflow_call:
+    inputs:
+      coletar:
+        description: Falso quando o órgão não responde ao GitHub e a coleta é feita em outro lugar
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -20,7 +25,7 @@ jobs:
       - run: br-legislacao validar
       # Em pull request, só o catálogo é conferido: textos são gravados apenas na main.
       - name: Coletar e gravar
-        if: github.event_name != 'pull_request'
+        if: inputs.coletar && github.event_name != 'pull_request'
         run: |
           # O relatório é gravado mesmo se nenhuma norma for lida: é nele que se vê o motivo.
           resultado=0
