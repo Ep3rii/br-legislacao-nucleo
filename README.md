@@ -42,7 +42,14 @@ url_oficial = "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.h
 trecho_identificador = "10.406"
 ```
 
-Campos opcionais: `formato` (`html`, `pdf` ou `pagina_com_pdf`), `padrao_arquivo_pdf` e `seletor_css`.
+Campos opcionais:
+
+| Campo | Uso |
+|---|---|
+| `formato` | `html` (padrão), `pdf`, `pagina_com_pdf` ou `somente_link`, que só entra no índice |
+| `padrao_arquivo_pdf` | Expressão regular que identifica o PDF certo em `pagina_com_pdf` |
+| `seletor_css` | Parte da página que contém a norma |
+| `trecho_ignorado` | Texto de navegação a remover, como "VEJA MAIS" |
 
 ## Repositórios que usam o núcleo
 

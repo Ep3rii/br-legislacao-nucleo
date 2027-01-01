@@ -82,3 +82,11 @@ def test_falha_de_rede_preserva_o_texto_anterior(tmp_path: Path) -> None:
 
     assert resultado.situacao is SituacaoColeta.FALHOU
     assert (tmp_path / "textos/markdown/lei-teste.md").exists()
+
+
+def test_remove_trecho_de_navegacao_indicado_na_ficha(tmp_path: Path) -> None:
+    pagina = PAGINA.replace(b"Art. 1o ", b"Art. 1o VEJA MAIS ")
+    montar_coletor(tmp_path, pagina).coletar(replace(FICHA, trecho_ignorado="VEJA MAIS"))
+
+    markdown = (tmp_path / "textos/markdown/lei-teste.md").read_text(encoding="utf-8")
+    assert "VEJA MAIS" not in markdown

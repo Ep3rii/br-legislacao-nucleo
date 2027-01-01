@@ -12,6 +12,7 @@ from br_legislacao_nucleo.conversao.erro_conversao import ErroConversao
 from br_legislacao_nucleo.conversao.extrator_data_ato import extrair_data_ato
 from br_legislacao_nucleo.conversao.extrator_texto_html import extrair_paragrafos_html
 from br_legislacao_nucleo.conversao.extrator_texto_pdf import extrair_paragrafos_pdf
+from br_legislacao_nucleo.conversao.normalizador_grafia import normalizar_grafia
 from br_legislacao_nucleo.conversao.renderizador_markdown import renderizar_markdown
 from br_legislacao_nucleo.conversao.segmentador_artigos import segmentar_artigos
 from br_legislacao_nucleo.conversao.seletor_link_pdf import selecionar_link_pdf
@@ -55,13 +56,15 @@ class ColetorNormas:
     def _converter(self, ficha: FichaNorma) -> TextoConvertido:
         url_texto, extraido = self._baixar_texto(ficha)
         verificar_texto_da_norma(ficha, extraido.paragrafos)
-        blocos = classificar_paragrafos(extraido.paragrafos)
+        blocos = classificar_paragrafos(_remover_trecho_ignorado(ficha, extraido.paragrafos))
         return TextoConvertido(
             ficha=ficha,
             url_texto=url_texto,
             markdown=renderizar_markdown(blocos),
             artigos=segmentar_artigos(ficha.id, blocos),
-            data_ato=extrair_data_ato(extraido.paragrafos[:_PARAGRAFOS_COM_A_DATA]),
+            data_ato=extrair_data_ato(
+                extraido.paragrafos[:_PARAGRAFOS_COM_A_DATA], ficha.trecho_identificador
+            ),
             coletado_em=self._data_atual(),
             trechos_riscados_omitidos=extraido.trechos_riscados_omitidos,
         )
@@ -74,3 +77,12 @@ class ColetorNormas:
             return ficha.url_oficial, extrair_paragrafos_html(resposta.corpo, ficha.seletor_css)
         url_pdf = selecionar_link_pdf(resposta.corpo, resposta.url_final, ficha.padrao_arquivo_pdf)
         return url_pdf, extrair_paragrafos_pdf(self._cliente_http.baixar(url_pdf).corpo)
+
+
+def _remover_trecho_ignorado(ficha: FichaNorma, paragrafos: list[str]) -> list[str]:
+    if ficha.trecho_ignorado is None:
+        return paragrafos
+    limpos = (
+        normalizar_grafia(paragrafo.replace(ficha.trecho_ignorado, "")) for paragrafo in paragrafos
+    )
+    return [paragrafo for paragrafo in limpos if paragrafo]

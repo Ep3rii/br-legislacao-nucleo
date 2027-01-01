@@ -18,3 +18,23 @@ def test_descarta_numero_de_pagina_e_cabecalho_repetido() -> None:
 
 def test_une_palavra_hifenizada_no_fim_da_linha() -> None:
     assert reconstruir_paragrafos_pdf(["5.1 Comis-\nsão interna."]) == ["5.1 Comissão interna."]
+
+
+def test_descarta_sumario_que_antecede_o_texto() -> None:
+    pagina = "SUMÁRIO\n5.1 Objetivo\n5.2 Campo\n5.1 Objetivo\n5.1.1 Esta norma.\n5.2 Campo"
+
+    assert reconstruir_paragrafos_pdf([pagina]) == [
+        "SUMÁRIO",
+        "5.1 Objetivo",
+        "5.1.1 Esta norma.",
+        "5.2 Campo",
+    ]
+
+
+def test_descarta_rodape_que_so_muda_o_numero_da_pagina() -> None:
+    paginas = [f"● SÚMULA {n}\nEnunciado {'x' * n}.\nscon.stj.jus.br/ {n}" for n in range(1, 6)]
+
+    paragrafos = reconstruir_paragrafos_pdf(paginas)
+
+    assert len(paragrafos) == 5
+    assert not any("scon" in paragrafo for paragrafo in paragrafos)

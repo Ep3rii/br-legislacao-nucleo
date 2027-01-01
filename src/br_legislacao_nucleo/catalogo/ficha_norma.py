@@ -25,6 +25,7 @@ class FichaNorma:
     formato: FormatoFonte = FormatoFonte.HTML
     padrao_arquivo_pdf: str | None = None
     seletor_css: str | None = None
+    trecho_ignorado: str | None = None
 
     def __post_init__(self) -> None:
         # O id vira nome de arquivo e âncora de URL, daí o alfabeto restrito.

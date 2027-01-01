@@ -7,6 +7,8 @@ from br_legislacao_nucleo.conversao.tipo_bloco import TipoBloco
 
 _NIVEL_MAXIMO_TITULO = 6
 _CARACTERES_DE_FORMATACAO = re.compile(r"([*_`<])")
+# "5.1 Objetivo" intitula os itens seguintes; "5.1 A CIPA deve..." já é o próprio comando.
+_TITULO_DE_ITEM = re.compile(r"\d+\.\d+\.? [^.;:]{1,100}")
 _PREFIXOS = {TipoBloco.INCISO: "- ", TipoBloco.ALINEA: "  - "}
 
 
@@ -35,4 +37,6 @@ def _renderizar_bloco(bloco: BlocoNorma) -> str:
         rotulo, conteudo = separar_rotulo_artigo(texto)
         titulo = f"{'#' * _NIVEL_MAXIMO_TITULO} {rotulo}"
         return f"{titulo}\n\n{conteudo}" if conteudo else titulo
+    if bloco.tipo is TipoBloco.ITEM and _TITULO_DE_ITEM.fullmatch(bloco.texto):
+        return f"### {texto}"
     return _PREFIXOS.get(bloco.tipo, "") + texto

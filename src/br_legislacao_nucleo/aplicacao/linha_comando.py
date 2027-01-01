@@ -8,6 +8,7 @@ from br_legislacao_nucleo.aplicacao.coletor_normas import ColetorNormas
 from br_legislacao_nucleo.aplicacao.montagem_cliente_http import montar_cliente_http
 from br_legislacao_nucleo.catalogo.erro_catalogo import ErroCatalogo
 from br_legislacao_nucleo.catalogo.ficha_norma import FichaNorma
+from br_legislacao_nucleo.catalogo.formato_fonte import FormatoFonte
 from br_legislacao_nucleo.catalogo.leitor_catalogo import ler_catalogo_normas
 from br_legislacao_nucleo.publicacao.gerador_llms_txt import gerar_llms_txt
 from br_legislacao_nucleo.publicacao.relatorio_coleta import montar_relatorio_coleta
@@ -29,7 +30,8 @@ def executar_linha_comando(argumentos: list[str] | None = None) -> int:
     registrador.info("catalogo_valido", extra={"campos": {"normas": len(fichas)}})
     if opcoes.comando == "validar":
         return 0
-    houve_sucesso = _coletar_normas(raiz, fichas)
+    coletaveis = [ficha for ficha in fichas if ficha.formato is not FormatoFonte.SOMENTE_LINK]
+    houve_sucesso = _coletar_normas(raiz, coletaveis)
     indice = gerar_llms_txt(raiz, titulo, resumo, fichas)
     (raiz / "llms.txt").write_text(indice, encoding="utf-8", newline="\n")
     return 0 if houve_sucesso else 1
@@ -63,7 +65,9 @@ def _coletar_normas(raiz: Path, fichas: list[FichaNorma]) -> bool:
     resultados = [coletor.coletar(ficha) for ficha in fichas]
     relatorio = montar_relatorio_coleta(resultados, date.today())
     (raiz / "relatorio-coleta.json").write_text(relatorio, encoding="utf-8", newline="\n")
-    return any(resultado.situacao is not SituacaoColeta.FALHOU for resultado in resultados)
+    return not resultados or any(
+        resultado.situacao is not SituacaoColeta.FALHOU for resultado in resultados
+    )
 
 
 if __name__ == "__main__":
