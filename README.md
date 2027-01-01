@@ -80,7 +80,8 @@ Campos opcionais:
 | `ente` | Estado ou município, como `sao-luis`; separa os textos em pastas por ente e tema |
 | `conferencia` | `automatica` (padrão), `amostra` ou `integral`: quanto da transcrição foi comparado com a imagem |
 | `aviso_vigencia` | Situação que o leitor precisa saber antes de usar a norma, como uma suspensão judicial; aparece no início do texto, em cada linha do JSONL e no índice |
-| `pendencias` | Lista do que falta na norma, como um anexo não transcrito |
+| `pendencias` | Lista do que falta na norma, como um anexo não transcrito; com algum item, ela conta como pendente |
+| `observacoes` | Lista de cuidados de leitura em que não há nada a fazer, como um erro da publicação oficial |
 | `artigos_ausentes_no_original` | Lista de artigos que a própria publicação oficial pula |
 | `trecho_ignorado` | Texto de navegação a remover, como "VEJA MAIS" |
 
@@ -93,6 +94,23 @@ br-legislacao coletar --raiz . --entrada PASTA --exigir-todas
 ```
 
 O coletor usa o arquivo salvo no lugar da rede e mantém `url_oficial` como fonte. Com `--exigir-todas`, o comando devolve erro se qualquer norma falhar. No Windows, [ferramentas/atualizar.ps1](ferramentas/atualizar.ps1) coleta, confere e envia todos os repositórios.
+
+### Nomes e normas a incluir
+
+`catalogo/repositorio.toml` aceita dois blocos opcionais, usados em `organizacao/PENDENCIAS.md` e nos gráficos de barras:
+
+```toml
+[nomes]
+sao-luis = "Município de São Luís"
+
+[[a_incluir]]
+norma = "Lei nº 7.113/2023"
+ente = "sao-luis"
+tema = "servidores"
+motivo = "Mudou a tabela de vencimentos do magistério."
+```
+
+`nomes` diz como escrever os entes e temas. Cada `a_incluir` é uma norma que ainda não está no acervo e conta como pendente.
 
 ### Documentos digitalizados
 

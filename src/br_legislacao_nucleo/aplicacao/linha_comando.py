@@ -42,7 +42,7 @@ def executar_linha_comando(argumentos: list[str] | None = None) -> int:
     if opcoes.comando == "coletar" and not _coletar(opcoes, fichas, configuracao):
         return 1
     if opcoes.comando == "organizar" or configuracao.organizar:
-        organizar_repositorio(raiz, fichas)
+        organizar_repositorio(raiz, fichas, configuracao)
     return 0
 
 

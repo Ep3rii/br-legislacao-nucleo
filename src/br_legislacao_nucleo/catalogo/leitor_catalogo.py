@@ -14,7 +14,7 @@ from br_legislacao_nucleo.catalogo.formato_fonte import FormatoFonte
 _CAMPOS = {campo.name for campo in fields(FichaNorma)}
 _OBRIGATORIOS = {campo.name for campo in fields(FichaNorma) if campo.default is MISSING}
 _OPCOES = {"formato": FormatoFonte, "conferencia": Conferencia}
-_LISTAS = {"pendencias", "artigos_ausentes_no_original"}
+_LISTAS = {"pendencias", "observacoes", "artigos_ausentes_no_original"}
 
 
 def ler_catalogo_normas(pasta_catalogo: Path) -> list[FichaNorma]:

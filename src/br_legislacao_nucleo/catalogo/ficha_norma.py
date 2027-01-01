@@ -40,6 +40,7 @@ class FichaNorma:
     conferencia: Conferencia | None = None
     aviso_vigencia: str | None = None
     pendencias: tuple[str, ...] = ()
+    observacoes: tuple[str, ...] = ()
     artigos_ausentes_no_original: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
