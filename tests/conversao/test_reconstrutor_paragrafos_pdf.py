@@ -106,3 +106,24 @@ def test_tabela_inteira_riscada_deixa_so_a_primeira_e_a_ultima_marca() -> None:
     paragrafos = reconstruir_paragrafos_pdf(["\n".join(["Tabela vigente.", *marcas])])
 
     assert paragrafos == ["Tabela vigente.", marcas[0], marcas[-1]]
+
+
+def test_titulo_da_norma_repetido_em_toda_pagina_fica_uma_vez() -> None:
+    paginas = [
+        f"CÂMARA MUNICIPAL\nLEI Nº 8.129, DE 5 DE OUTUBRO DE 2026.\nArt. {numero}º Texto."
+        for numero in range(1, 5)
+    ]
+
+    assert reconstruir_paragrafos_pdf(paginas) == [
+        "LEI Nº 8.129, DE 5 DE OUTUBRO DE 2026.",
+        *(f"Art. {numero}º Texto." for numero in range(1, 5)),
+    ]
+
+
+def test_citacao_de_capitulo_no_comeco_da_linha_nao_vira_titulo() -> None:
+    pagina = "Art. 1º Conforme o\nCapítulo III da Lei nº 10.257.\nCapítulo II Das Zonas"
+
+    assert reconstruir_paragrafos_pdf([pagina]) == [
+        "Art. 1º Conforme o Capítulo III da Lei nº 10.257.",
+        "Capítulo II Das Zonas",
+    ]

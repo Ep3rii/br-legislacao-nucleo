@@ -53,7 +53,8 @@ class RepositorioTextos:
 
 
 def _montar_aviso(texto: TextoConvertido) -> str:
-    avisos = [_AVISO]
+    vigencia = texto.ficha.aviso_vigencia
+    avisos = [f"> **Atenção:** {vigencia}", _AVISO] if vigencia else [_AVISO]
     if texto.ficha.formato is FormatoFonte.CONSOLIDACAO:
         avisos.append(_AVISO_CONSOLIDACAO)
     if texto.lido_por_ocr:
@@ -72,6 +73,11 @@ def _apagar_copias(pasta: Path, atual: Path) -> None:
 
 def _marcar_ente(texto: TextoConvertido) -> dict[str, str]:
     return {"ente": texto.ficha.ente} if texto.ficha.ente else {}
+
+
+def _marcar_vigencia(texto: TextoConvertido) -> dict[str, str]:
+    aviso = texto.ficha.aviso_vigencia
+    return {"aviso_vigencia": aviso} if aviso else {}
 
 
 def _marcar_ocr(texto: TextoConvertido) -> dict[str, bool]:
@@ -102,6 +108,7 @@ def _montar_cabecalho(texto: TextoConvertido, resumo: str) -> str:
         "tema": ficha.tema,
         "data_ato": texto.data_ato.isoformat() if texto.data_ato else None,
         "versao_texto": texto.versao_texto.value,
+        **_marcar_vigencia(texto),
         **_marcar_ocr(texto),
         "fonte": texto.url_texto,
         "coletado_em": texto.coletado_em.isoformat(),
@@ -130,6 +137,7 @@ def _serializar_artigo(artigo: ArtigoNorma, texto: TextoConvertido) -> str:
         "total_partes": artigo.total_partes,
         "revogado": artigo.revogado,
         "versao_texto": texto.versao_texto.value,
+        **_marcar_vigencia(texto),
         **_marcar_ocr(texto),
         "fonte": texto.url_texto,
     }

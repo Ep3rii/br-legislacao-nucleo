@@ -33,10 +33,12 @@ class FichaNorma:
     versao_texto: str | None = None
     inicio_do_corpo: str | None = None
     paginas: str | None = None
+    paginas_com_tabelas: str | None = None
     recorte_inicio: str | None = None
     recorte_fim: str | None = None
     ente: str | None = None
     conferencia: Conferencia | None = None
+    aviso_vigencia: str | None = None
     pendencias: tuple[str, ...] = ()
     artigos_ausentes_no_original: tuple[str, ...] = ()
 
@@ -54,8 +56,12 @@ class FichaNorma:
                 f"ficha {self.id}: versao_texto {self.versao_texto!r}; "
                 f"aceitos: {', '.join(_VERSOES_DECLARAVEIS)}"
             )
-        if self.paginas is not None and not _PADRAO_PAGINAS.fullmatch(self.paginas):
-            raise ErroCatalogo(f"ficha {self.id}: paginas {self.paginas!r}; esperado como 2-37")
+        for campo, valor in (
+            ("paginas", self.paginas),
+            ("paginas_com_tabelas", self.paginas_com_tabelas),
+        ):
+            if valor is not None and not _PADRAO_PAGINAS.fullmatch(valor):
+                raise ErroCatalogo(f"ficha {self.id}: {campo} {valor!r}; esperado como 2-37")
         if self.formato is FormatoFonte.PAGINA_COM_PDF and not self.padrao_arquivo_pdf:
             raise ErroCatalogo(
                 f"ficha {self.id}: formato {self.formato} exige o campo padrao_arquivo_pdf"

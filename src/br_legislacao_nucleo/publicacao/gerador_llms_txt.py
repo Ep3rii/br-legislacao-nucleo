@@ -16,6 +16,10 @@ def gerar_llms_txt(raiz: Path, titulo: str, resumo: str, fichas: Sequence[FichaN
 
 def _descrever_ficha(raiz: Path, ficha: FichaNorma) -> str:
     caminho = PASTA_MARKDOWN / f"{ficha.caminho}.md"
+    vigencia = f". Atenção: {ficha.aviso_vigencia}" if ficha.aviso_vigencia else ""
     if (raiz / caminho).exists():
-        return f"- [{ficha.titulo}]({caminho.as_posix()}): {ficha.identificador}"
-    return f"- [{ficha.titulo}]({ficha.url_oficial}): {ficha.identificador} (só na fonte oficial)"
+        return f"- [{ficha.titulo}]({caminho.as_posix()}): {ficha.identificador}{vigencia}"
+    return (
+        f"- [{ficha.titulo}]({ficha.url_oficial}): {ficha.identificador} "
+        f"(só na fonte oficial){vigencia}"
+    )

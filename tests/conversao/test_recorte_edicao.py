@@ -42,3 +42,9 @@ def test_seleciona_intervalo_de_paginas() -> None:
 def test_recusa_pagina_que_o_arquivo_nao_tem() -> None:
     with pytest.raises(ErroConversao, match="2 páginas"):
         RecorteEdicao(paginas="2-3").selecionar_paginas(["a", "b"])
+
+
+def test_fim_com_dois_pontos_casa_com_o_comeco_da_linha() -> None:
+    recorte = RecorteEdicao(fim="Publicado por:")
+
+    assert recorte.recortar_linhas(["Lei", "Publicado por: FULANO", "Rodapé"]) == ["Lei"]

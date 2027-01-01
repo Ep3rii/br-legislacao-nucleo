@@ -80,3 +80,23 @@ def test_artigo_revogado_e_omitido_com_marca_nao_e_lacuna(
     qualidade = avaliar_qualidade(ficha, [criar_trecho("art-1", texto), criar_trecho("art-3")])
 
     assert qualidade.lacunas == ()
+
+
+def test_artigos_revogados_em_bloco_nao_sao_lacuna(
+    ficha: FichaNorma, criar_trecho: CriarTrecho
+) -> None:
+    texto = "Art. 1.001 Texto.\nArts. 1.002 a 1.004. (Revogados pela Lei nº 15.040/2024)"
+    trechos = [criar_trecho(f"art-{numero}") for numero in range(1, 1001)]
+    trechos += [criar_trecho("art-1001", texto), criar_trecho("art-1006")]
+
+    assert avaliar_qualidade(ficha, trechos).lacunas == ("1005",)
+
+
+def test_intervalo_citado_no_meio_da_frase_nao_explica_lacuna(
+    ficha: FichaNorma, criar_trecho: CriarTrecho
+) -> None:
+    texto = "Art. 1º Aplicam-se os\nArts. 2º a 2º da outra lei, revogados."
+
+    qualidade = avaliar_qualidade(ficha, [criar_trecho("art-1", texto), criar_trecho("art-3")])
+
+    assert qualidade.lacunas == ("2",)

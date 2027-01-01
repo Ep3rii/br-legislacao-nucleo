@@ -53,3 +53,20 @@ def test_mesmo_conteudo_nao_e_regravado(tmp_path: Path) -> None:
     outro_dia = replace(criar_texto("sao-luis"), coletado_em=date(2026, 2, 2))
 
     assert not repositorio.gravar(outro_dia)
+
+
+def test_aviso_de_vigencia_aparece_no_texto_e_no_cabecalho(tmp_path: Path) -> None:
+    texto = criar_texto("sao-luis")
+    ficha = replace(texto.ficha, aviso_vigencia="Eficácia suspensa pela Justiça.")
+
+    RepositorioTextos(tmp_path).gravar(replace(texto, ficha=ficha))
+
+    gravado = next(tmp_path.rglob("lei-7.md")).read_text(encoding="utf-8")
+    assert 'aviso_vigencia: "Eficácia suspensa pela Justiça."' in gravado
+    assert "# Lei 7\n\n> **Atenção:** Eficácia suspensa pela Justiça.\n>\n> Cópia" in gravado
+
+
+def test_sem_aviso_de_vigencia_o_cabecalho_nao_muda(tmp_path: Path) -> None:
+    RepositorioTextos(tmp_path).gravar(criar_texto("sao-luis"))
+
+    assert "aviso_vigencia" not in next(tmp_path.rglob("lei-7.md")).read_text(encoding="utf-8")

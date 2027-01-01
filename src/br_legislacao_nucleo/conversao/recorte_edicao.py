@@ -12,7 +12,8 @@ class RecorteEdicao:
     """Delimita uma norma dentro de uma edição de Diário Oficial.
 
     As marcas são linhas inteiras: o índice da edição repete o título da norma, mas seguido do
-    número da página. `fim` é a primeira linha do ato seguinte e não entra no recorte.
+    número da página. `fim` é a primeira linha do ato seguinte e não entra no recorte; quando
+    termina em dois-pontos, como "Publicado por:", basta o começo da linha.
     """
 
     paginas: str | None = None
@@ -31,8 +32,15 @@ class RecorteEdicao:
 
     def recortar_linhas(self, linhas: list[str]) -> list[str]:
         inicio = 0 if self.inicio is None else _achar(self.inicio, linhas, 0)
-        fim = len(linhas) if self.fim is None else _achar(self.fim, linhas, inicio + 1)
+        fim = len(linhas) if self.fim is None else _achar_fim(self.fim, linhas, inicio + 1)
         return linhas[inicio:fim]
+
+
+def _achar_fim(marca: str, linhas: list[str], a_partir_de: int) -> int:
+    if not marca.endswith(":"):
+        return _achar(marca, linhas, a_partir_de)
+    inteira = next((linha for linha in linhas[a_partir_de:] if linha.startswith(marca)), marca)
+    return _achar(inteira, linhas, a_partir_de)
 
 
 def _achar(marca: str, linhas: list[str], a_partir_de: int) -> int:

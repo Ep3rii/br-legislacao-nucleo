@@ -23,7 +23,7 @@ Toda norma tem uma linha em `organizacao/QUALIDADE.md` e um registro em `organiz
 
 Confiança é fidelidade à fonte. Ela não diz se a norma está em vigor; para isso, veja `versao_texto` e as ligações.
 
-Uma lacuna que já existe na publicação oficial é declarada na ficha, em `artigos_ausentes_no_original`, e deixa de contar.
+Uma lacuna que já existe na publicação oficial é declarada na ficha, em `artigos_ausentes_no_original`, e deixa de contar. Artigos revogados em bloco, como "Arts. 757 a 777. (Revogados...)", também não são lacuna.
 
 ## 2. Pendências
 
@@ -59,6 +59,10 @@ A leitura é automática, pelo verbo mais próximo de cada citação. Na dúvida
 - O texto publicado pelo órgão é mantido como está, com os erros dele. O possível erro vai em uma linha `[nota da transcrição: ...]`.
 - O texto com alterações incorporadas é outro arquivo, feito por um roteiro em `consolidacoes/<id>.toml`. O original continua publicado.
 - Cada dispositivo mudado termina com a lei de origem, como `(Redação dada pela Lei nº 6.406/2018)`. Observações vão em `[nota da consolidação: ...]`.
+
+O rótulo do artigo é a exceção: um erro de digitação da fonte, como "Art. l97" (letra L no lugar do 1) ou "Art 1.636" (sem o ponto), é corrigido para que o artigo não se perca dentro do anterior.
+
+Quando a norma está suspensa, revogada em parte ou alterada por outra do acervo, a ficha declara isso em `aviso_vigencia`, que aparece no início do texto, em cada linha do JSONL e no índice.
 
 ## 6. Dados pessoais
 

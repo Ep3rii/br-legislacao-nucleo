@@ -90,5 +90,6 @@ class ObtentorTextoNorma:
 
     def _baixar_pdf(self, ficha: FichaNorma, url: str) -> TextoObtido:
         recorte = RecorteEdicao(ficha.paginas, ficha.recorte_inicio, ficha.recorte_fim)
-        extraido = extrair_paragrafos_pdf(self._cliente_http.baixar(url).corpo, recorte)
+        corpo = self._cliente_http.baixar(url).corpo
+        extraido = extrair_paragrafos_pdf(corpo, recorte, ficha.paginas_com_tabelas)
         return TextoObtido(url, extraido, VersaoTexto.PUBLICADA_PELO_ORGAO)

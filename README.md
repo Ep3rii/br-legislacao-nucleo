@@ -29,6 +29,7 @@ Para o repositório inteiro:
 | `revogado` | `true` quando todo o artigo ou item está revogado, ou a súmula foi cancelada |
 | `versao_texto`, `fonte` | Situação do texto e endereço oficial |
 | `ente` | Estado ou município, quando a ficha informa |
+| `aviso_vigencia` | Situação da norma a conferir antes de usar, como uma suspensão judicial; ausente nas demais |
 | `lido_por_ocr` | `true` nos textos lidos de documento digitalizado; ausente nos demais |
 
 O sufixo `-rep2` indica um rótulo que a própria fonte repete.
@@ -74,9 +75,11 @@ Campos opcionais:
 | `versao_texto` | `compilada` ou `original`, quando a fonte não informa |
 | `inicio_do_corpo` | Linha em que começa a norma, quando ela vem depois do ato que a aprovou (CLT) |
 | `paginas` | Intervalo do PDF que contém a norma, como `2-37` |
+| `paginas_com_tabelas` | Intervalo de páginas com quadros de bordas desenhadas, contado dentro de `paginas`, como `6-6`; cada quadro sai em linhas `\| a \| b \|` |
 | `recorte_inicio`, `recorte_fim` | Primeira linha da norma e primeira linha do ato seguinte, em edição de Diário Oficial |
 | `ente` | Estado ou município, como `sao-luis`; separa os textos em pastas por ente e tema |
 | `conferencia` | `automatica` (padrão), `amostra` ou `integral`: quanto da transcrição foi comparado com a imagem |
+| `aviso_vigencia` | Situação que o leitor precisa saber antes de usar a norma, como uma suspensão judicial; aparece no início do texto, em cada linha do JSONL e no índice |
 | `pendencias` | Lista do que falta na norma, como um anexo não transcrito |
 | `artigos_ausentes_no_original` | Lista de artigos que a própria publicação oficial pula |
 | `trecho_ignorado` | Texto de navegação a remover, como "VEJA MAIS" |

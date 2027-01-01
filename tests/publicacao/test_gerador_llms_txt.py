@@ -34,3 +34,11 @@ def test_separa_as_secoes_por_ente(tmp_path: Path) -> None:
     ficha = replace(criar_ficha("a", "tributario"), ente="sao-luis")
 
     assert "## sao-luis / tributario" in gerar_llms_txt(tmp_path, "Leis", "Resumo.", [ficha])
+
+
+def test_indice_mostra_o_aviso_de_vigencia(tmp_path: Path) -> None:
+    ficha = replace(criar_ficha("a", "civil"), aviso_vigencia="Eficácia suspensa.")
+
+    indice = gerar_llms_txt(tmp_path, "Leis", "Resumo.", [ficha])
+
+    assert "Lei nº 1 (só na fonte oficial). Atenção: Eficácia suspensa." in indice

@@ -21,6 +21,11 @@ _MAXIMO_PALAVRAS_DO_ROTULO = 2
 _PONTUACAO_E_ESPACOS = re.compile(r"[\W_]+")
 _NUMERO_NO_FIM = re.compile(r"\s+\d+$")
 _ALGARISMOS = re.compile(r"\d+")
+# "Capítulo III da Lei" cita; "Capítulo III Da Lei" ou "CAPÍTULO III DA LEI" é título.
+_CITACAO_DE_DIVISAO = re.compile(
+    r"(Livro|Título|Capítulo|Seção|Subseção|Anexo) [IVXLC]+,? (d[aeo]s?|dest[ae]|dess[ae]|e|ou) "
+)
+_TITULO_DA_NORMA = re.compile(r"(LEI|DECRETO|EMENDA|RESOLUÇÃO|PORTARIA)\b.*\bN[º°o]\s*\d")
 
 
 def reconstruir_paragrafos_pdf(
@@ -28,15 +33,25 @@ def reconstruir_paragrafos_pdf(
 ) -> list[str]:
     linhas_por_pagina = [_ler_linhas(pagina) for pagina in paginas]
     cabecalhos = _identificar_cabecalhos(linhas_por_pagina)
-    linhas_de_texto = [
-        linha
-        for linhas in linhas_por_pagina
-        for linha in linhas
-        if _mascarar_numeros(linha) not in cabecalhos and not _NUMERO_DE_PAGINA.fullmatch(linha)
-    ]
+    linhas_de_texto = _descartar_cabecalhos(
+        [linha for linhas in linhas_por_pagina for linha in linhas], cabecalhos
+    )
     linhas_da_norma = recorte.recortar_linhas(linhas_de_texto)
     paragrafos = _reunir_linhas(formatar_linhas_tabulares(linhas_da_norma))
     return resumir_omissoes(_descartar_sumario(paragrafos))
+
+
+def _descartar_cabecalhos(linhas: list[str], cabecalhos: set[str]) -> list[str]:
+    """O título da norma pode ser o cabeçalho de toda página; a primeira vez é o próprio título."""
+    titulo = next(
+        (i for i, linha in enumerate(linhas) if _TITULO_DA_NORMA.match(linha)), len(linhas)
+    )
+    return [
+        linha
+        for indice, linha in enumerate(linhas)
+        if indice == titulo
+        or (_mascarar_numeros(linha) not in cabecalhos and not _NUMERO_DE_PAGINA.fullmatch(linha))
+    ]
 
 
 def _ler_linhas(pagina: str) -> list[str]:
@@ -101,6 +116,8 @@ def _reunir_linhas(linhas: Iterable[str]) -> list[str]:
 
 
 def _inicia_paragrafo(linha: str, anterior: str) -> bool:
+    if _CITACAO_DE_DIVISAO.match(linha) and not anterior.endswith((".", ":", ";")):
+        return False
     if comeca_com_marca(linha) or identificar_tipo_bloco(linha) is not TipoBloco.TEXTO:
         return True
     if identificar_tipo_bloco(anterior).eh_divisao and _eh_so_rotulo(anterior):

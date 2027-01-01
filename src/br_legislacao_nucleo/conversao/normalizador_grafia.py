@@ -11,9 +11,16 @@ _LIGADURAS = str.maketrans({
     "ﬄ": "ffl",
     "\u00ad": None,
 })
+# Erros de digitação da própria fonte: "Art. l97" com a letra L e "Art 1.636" sem o ponto.
+_ROTULO_MAL_DIGITADO = re.compile(r"^Art(?:\.?\s*l(?=\d)|\s+(?=\d))")
 _ROTULO_SEM_ESPACO = re.compile(r"^(Art\.|§)(?=\d)")
 
 
 def normalizar_grafia(texto: str) -> str:
     compacto = _ESPACOS.sub(" ", texto.translate(_LIGADURAS)).strip()
+    compacto = _ROTULO_MAL_DIGITADO.sub(_corrigir_rotulo, compacto)
     return _ROTULO_SEM_ESPACO.sub(r"\1 ", _ORDINAL.sub(r"\1 \2º", compacto))
+
+
+def _corrigir_rotulo(rotulo: re.Match[str]) -> str:
+    return "Art. 1" if rotulo[0].endswith("l") else "Art. "

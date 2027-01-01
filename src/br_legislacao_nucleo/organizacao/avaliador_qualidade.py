@@ -10,6 +10,9 @@ from br_legislacao_nucleo.organizacao.trecho_publicado import TrechoPublicado
 
 _MARCA_DE_NOTA = "[nota da transcrição:"
 _ARTIGO_OMITIDO = re.compile(r"\[redação revogada omitida: Art\. (\d+)")
+_REVOGADOS_EM_BLOCO = re.compile(
+    r"^Arts\. ([\d.]+)º?\.? a ([\d.]+)º?\.? ?\((?:Revogados|Suprimidos)", re.MULTILINE
+)
 _CONFIANCA_DO_OCR = {
     Conferencia.AUTOMATICA: GrauConfianca.BAIXA,
     Conferencia.AMOSTRA: GrauConfianca.MEDIA,
@@ -19,10 +22,11 @@ _CONFIANCA_DO_OCR = {
 
 def avaliar_qualidade(ficha: FichaNorma, trechos: Sequence[TrechoPublicado]) -> QualidadeNorma:
     conferencia = ficha.conferencia or Conferencia.AUTOMATICA
+    explicadas = _listar_ausencias_explicadas(ficha, trechos)
     lacunas = tuple(
         artigo
         for artigo in encontrar_lacunas(trecho.id for trecho in trechos)
-        if artigo not in _listar_ausencias_explicadas(ficha, trechos)
+        if artigo not in explicadas
     )
     return QualidadeNorma(
         ficha=ficha,
@@ -38,7 +42,17 @@ def avaliar_qualidade(ficha: FichaNorma, trechos: Sequence[TrechoPublicado]) -> 
 
 def _listar_ausencias_explicadas(ficha: FichaNorma, trechos: Sequence[TrechoPublicado]) -> set[str]:
     omitidos = (numero for trecho in trechos for numero in _ARTIGO_OMITIDO.findall(trecho.texto))
-    return {*omitidos, *ficha.artigos_ausentes_no_original}
+    em_bloco = (
+        str(numero)
+        for trecho in trechos
+        for primeiro, ultimo in _REVOGADOS_EM_BLOCO.findall(trecho.texto)
+        for numero in range(_ler_numero(primeiro), _ler_numero(ultimo) + 1)
+    )
+    return {*omitidos, *em_bloco, *ficha.artigos_ausentes_no_original}
+
+
+def _ler_numero(numero: str) -> int:
+    return int(numero.replace(".", ""))
 
 
 def _descrever_leitura(ficha: FichaNorma, trechos: Sequence[TrechoPublicado]) -> str:
