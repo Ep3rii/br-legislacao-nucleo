@@ -26,6 +26,7 @@ from br_legislacao_nucleo.conversao.tipo_bloco import TipoBloco
         ("10.10 desta NR.", TipoBloco.TEXTO),
         ("Súmula 469 do STJ (DJe 17/04/2018).", TipoBloco.TEXTO),
         ("Súmula n. 560, deliberou pela modificação", TipoBloco.TEXTO),
+        ("●SÚMULA 61 (SÚMULA CANCELADA)", TipoBloco.ARTIGO),
         ("● SÚMULA 676 VEJA MAIS", TipoBloco.ARTIGO),
         ("| Faixa | Alíquota |", TipoBloco.LINHA_TABELA),
         ("Título de crédito é documento", TipoBloco.TEXTO),
