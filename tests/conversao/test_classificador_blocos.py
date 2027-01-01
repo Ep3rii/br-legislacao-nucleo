@@ -23,6 +23,7 @@ from br_legislacao_nucleo.conversao.tipo_bloco import TipoBloco
         ("XIV - é assegurado", TipoBloco.INCISO),
         ("a) soberania", TipoBloco.ALINEA),
         ("5.3.1 A CIPA tem por atribuição", TipoBloco.ITEM),
+        ("10.10 desta NR.", TipoBloco.TEXTO),
         ("| Faixa | Alíquota |", TipoBloco.LINHA_TABELA),
         ("Título de crédito é documento", TipoBloco.TEXTO),
         ("Artigo revogado", TipoBloco.TEXTO),
