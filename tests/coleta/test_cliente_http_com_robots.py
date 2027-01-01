@@ -57,3 +57,13 @@ def test_robots_indisponivel_bloqueia_por_cautela() -> None:
 
     with pytest.raises(ErroColeta, match="503"):
         ClienteHttpComRobots(gravado, agente="coletor").baixar("https://orgao.gov.br/lei")
+
+
+def test_site_fora_do_ar_e_consultado_uma_vez_so() -> None:
+    gravado = ClienteHttpGravado({ROBOTS: erro_http(503)})
+    cliente = ClienteHttpComRobots(gravado, agente="coletor")
+
+    for caminho in ("lei-1", "lei-2"):
+        with pytest.raises(ErroColeta):
+            cliente.baixar(f"https://orgao.gov.br/{caminho}")
+    assert gravado.pedidos == [ROBOTS]

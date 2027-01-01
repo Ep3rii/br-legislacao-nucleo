@@ -12,6 +12,11 @@ on:
 permissions:
   contents: write
 
+# Duas coletas simultâneas disputariam a gravação dos mesmos arquivos.
+concurrency:
+  group: atualizar-textos-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   atualizar:
     runs-on: ubuntu-latest
