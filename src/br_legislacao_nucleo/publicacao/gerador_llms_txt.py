@@ -1,0 +1,21 @@
+from collections.abc import Sequence
+from pathlib import Path
+
+from br_legislacao_nucleo.catalogo.ficha_norma import FichaNorma
+from br_legislacao_nucleo.publicacao.repositorio_textos import PASTA_MARKDOWN
+
+
+def gerar_llms_txt(raiz: Path, titulo: str, resumo: str, fichas: Sequence[FichaNorma]) -> str:
+    """Monta o índice no padrão llmstxt.org, que as IAs usam para achar o arquivo certo."""
+    secoes = [f"# {titulo}\n\n> {resumo}\n"]
+    for tema in sorted({ficha.tema for ficha in fichas}):
+        itens = [_descrever_ficha(raiz, ficha) for ficha in fichas if ficha.tema == tema]
+        secoes.append(f"## {tema}\n\n" + "\n".join(itens) + "\n")
+    return "\n".join(secoes)
+
+
+def _descrever_ficha(raiz: Path, ficha: FichaNorma) -> str:
+    caminho = PASTA_MARKDOWN / f"{ficha.id}.md"
+    if (raiz / caminho).exists():
+        return f"- [{ficha.titulo}]({caminho.as_posix()}): {ficha.identificador}"
+    return f"- [{ficha.titulo}]({ficha.url_oficial}): {ficha.identificador} (só na fonte oficial)"

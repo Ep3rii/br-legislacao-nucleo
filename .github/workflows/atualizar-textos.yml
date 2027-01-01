@@ -1,0 +1,32 @@
+name: Atualizar textos (reutilizável)
+
+# Chamado pelos repositórios temáticos, para que a rotina exista em um lugar só.
+on:
+  workflow_call:
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: br-legislacao validar
+      # Em pull request, só o catálogo é conferido: textos são gravados apenas na main.
+      - name: Coletar e gravar
+        if: github.event_name != 'pull_request'
+        run: |
+          br-legislacao coletar
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add textos llms.txt relatorio-coleta.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Atualiza textos coletados"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push

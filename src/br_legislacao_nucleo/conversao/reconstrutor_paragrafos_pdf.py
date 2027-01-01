@@ -1,0 +1,61 @@
+"""PDF guarda linhas impressas, não parágrafos; aqui as linhas são reunidas por dispositivo."""
+
+import re
+from collections import Counter
+from collections.abc import Iterable
+
+from br_legislacao_nucleo.conversao.classificador_blocos import identificar_tipo_bloco
+from br_legislacao_nucleo.conversao.normalizador_grafia import normalizar_grafia
+from br_legislacao_nucleo.conversao.tipo_bloco import TipoBloco
+
+_NUMERO_DE_PAGINA = re.compile(r"(página\s+)?\d{1,4}(\s+de\s+\d{1,4})?", re.IGNORECASE)
+_HIFEN_DE_QUEBRA = re.compile(r"[a-zà-ú]-$")
+_MINIMO_PAGINAS_PARA_CABECALHO = 4
+
+
+def reconstruir_paragrafos_pdf(paginas: list[str]) -> list[str]:
+    linhas_por_pagina = [_ler_linhas(pagina) for pagina in paginas]
+    cabecalhos = _identificar_cabecalhos(linhas_por_pagina)
+    return _reunir_linhas(
+        linha
+        for linhas in linhas_por_pagina
+        for linha in linhas
+        if linha not in cabecalhos and not _NUMERO_DE_PAGINA.fullmatch(linha)
+    )
+
+
+def _ler_linhas(pagina: str) -> list[str]:
+    linhas = (normalizar_grafia(linha) for linha in pagina.splitlines())
+    return [linha for linha in linhas if linha]
+
+
+def _identificar_cabecalhos(linhas_por_pagina: list[list[str]]) -> set[str]:
+    if len(linhas_por_pagina) < _MINIMO_PAGINAS_PARA_CABECALHO:
+        return set()
+    paginas_com_a_linha = Counter(linha for linhas in linhas_por_pagina for linha in set(linhas))
+    metade = len(linhas_por_pagina) / 2
+    return {linha for linha, paginas in paginas_com_a_linha.items() if paginas > metade}
+
+
+def _reunir_linhas(linhas: Iterable[str]) -> list[str]:
+    paragrafos: list[str] = []
+    for linha in linhas:
+        if not paragrafos or _inicia_paragrafo(linha, paragrafos[-1]):
+            paragrafos.append(linha)
+            continue
+        paragrafos[-1] = _emendar(paragrafos[-1], linha)
+    return [normalizar_grafia(paragrafo) for paragrafo in paragrafos]
+
+
+def _inicia_paragrafo(linha: str, anterior: str) -> bool:
+    if identificar_tipo_bloco(linha) is not TipoBloco.TEXTO:
+        return True
+    if identificar_tipo_bloco(anterior).eh_divisao:
+        return True
+    return anterior.endswith((".", ":", ";")) and linha[0].isupper()
+
+
+def _emendar(inicio: str, continuacao: str) -> str:
+    if _HIFEN_DE_QUEBRA.search(inicio) and continuacao[0].islower():
+        return inicio[:-1] + continuacao
+    return f"{inicio} {continuacao}"

@@ -1,0 +1,42 @@
+import re
+from dataclasses import dataclass
+
+from br_legislacao_nucleo.catalogo.erro_catalogo import ErroCatalogo
+from br_legislacao_nucleo.catalogo.formato_fonte import FormatoFonte
+
+_PADRAO_ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+
+
+@dataclass(frozen=True, slots=True)
+class FichaNorma:
+    """Identifica uma norma e onde buscá-la.
+
+    `trecho_identificador` precisa aparecer no início do texto baixado. É o que impede publicar,
+    sob o nome de uma lei, a página de outra lei ou uma página de erro do órgão.
+    """
+
+    id: str
+    titulo: str
+    especie: str
+    identificador: str
+    tema: str
+    url_oficial: str
+    trecho_identificador: str
+    formato: FormatoFonte = FormatoFonte.HTML
+    padrao_arquivo_pdf: str | None = None
+    seletor_css: str | None = None
+
+    def __post_init__(self) -> None:
+        # O id vira nome de arquivo e âncora de URL, daí o alfabeto restrito.
+        if not _PADRAO_ID.fullmatch(self.id):
+            raise ErroCatalogo(
+                f"id inválido: {self.id!r}; esperado minúsculas sem acento, números e hífens"
+            )
+        if not self.url_oficial.startswith(("https://", "http://")):
+            raise ErroCatalogo(
+                f"ficha {self.id}: url_oficial {self.url_oficial!r}; esperado endereço http(s)"
+            )
+        if self.formato is FormatoFonte.PAGINA_COM_PDF and not self.padrao_arquivo_pdf:
+            raise ErroCatalogo(
+                f"ficha {self.id}: formato {self.formato} exige o campo padrao_arquivo_pdf"
+            )

@@ -1,2 +1,73 @@
 # br-legislacao-nucleo
-Coleta normas brasileiras em fontes oficiais e as converte em Markdown e JSONL para leitura por IAs.
+
+Biblioteca comum aos repositórios de legislação brasileira listados abaixo. Ela lê um catálogo de normas, baixa cada texto na fonte oficial e o converte para formatos que IAs leem bem.
+
+## O que ela gera
+
+Para cada norma do catálogo:
+
+- `textos/markdown/<id>.md`: texto completo, com metadados no cabeçalho YAML, divisões como títulos e um título por artigo.
+- `textos/jsonl/<id>.jsonl`: um artigo por linha, com identificador, hierarquia (título, capítulo, seção) e fonte. Serve para busca semântica e RAG.
+
+Para o repositório inteiro:
+
+- `llms.txt`: índice no padrão [llmstxt.org](https://llmstxt.org).
+- `relatorio-coleta.json`: o que foi verificado e o que falhou, com o motivo.
+
+## Como decide o que publicar
+
+- **Redação vigente.** As páginas do Planalto mantêm a redação antiga riscada. O texto riscado é omitido, e a quantidade de trechos omitidos fica no cabeçalho.
+- **Norma certa.** Cada ficha declara um trecho que precisa aparecer no início do texto, como `10.406` no Código Civil. Sem ele, nada é gravado.
+- **Só mudança real.** O arquivo só é regravado quando o conteúdo muda. Assim o histórico do Git mostra as alterações da norma.
+- **Respeito ao órgão.** O `robots.txt` é obedecido, e falhas temporárias são repetidas com espera crescente.
+
+## Uso
+
+```bash
+pip install "br-legislacao-nucleo @ git+https://github.com/Ep3rii/br-legislacao-nucleo@main"
+br-legislacao validar --raiz .   # confere o catálogo, sem rede
+br-legislacao coletar --raiz .   # baixa e converte
+```
+
+Ficha mínima, em `catalogo/*.toml`:
+
+```toml
+[[norma]]
+id = "codigo-civil"
+titulo = "Código Civil"
+especie = "lei"
+identificador = "Lei nº 10.406/2002"
+tema = "civil"
+url_oficial = "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm"
+trecho_identificador = "10.406"
+```
+
+Campos opcionais: `formato` (`html`, `pdf` ou `pagina_com_pdf`), `padrao_arquivo_pdf` e `seletor_css`.
+
+## Repositórios que usam o núcleo
+
+| Repositório | Tema |
+|---|---|
+| [br-leis-federais-codigos](https://github.com/Ep3rii/br-leis-federais-codigos) | Constituição, códigos e leis federais |
+| [br-tributos-e-regimes-fiscais](https://github.com/Ep3rii/br-tributos-e-regimes-fiscais) | Tributos e regimes fiscais |
+| [br-diario-oficial-atos](https://github.com/Ep3rii/br-diario-oficial-atos) | Índice diário do Diário Oficial da União |
+| [br-negocios-trabalho-regulatorio](https://github.com/Ep3rii/br-negocios-trabalho-regulatorio) | Trabalho, empresas, eleições e agências |
+| [br-leis-estaduais-municipais](https://github.com/Ep3rii/br-leis-estaduais-municipais) | Maranhão e São Luís |
+| [br-jurisprudencia-tribunais](https://github.com/Ep3rii/br-jurisprudencia-tribunais) | Súmulas dos tribunais superiores |
+
+## Desenvolvimento
+
+```bash
+pip install -e ".[dev]"
+ruff format --check . && ruff check . && mypy && pytest
+```
+
+O código segue [CLEAN_CODE.md](CLEAN_CODE.md). O ruff, o mypy e `tests/test_politica_codigo.py` cobram as regras que podem ser verificadas automaticamente.
+
+## Limites
+
+A conversão é automática e pode conter erros. Em caso de divergência, vale a publicação oficial, indicada no campo `fonte` de cada arquivo.
+
+## Licença
+
+Código sob a licença [MIT](LICENSE). Textos de leis, regulamentos e decisões judiciais não são protegidos por direito autoral (Lei nº 9.610/1998, art. 8º, IV).
