@@ -1,6 +1,6 @@
+from br_legislacao_nucleo.conversao.marca_omissao import MARCA_DE_OMISSAO
 from br_legislacao_nucleo.conversao.reconstrutor_paragrafos_pdf import reconstruir_paragrafos_pdf
 from br_legislacao_nucleo.conversao.recorte_edicao import RecorteEdicao
-from br_legislacao_nucleo.conversao.texto_extraido import MARCA_DE_OMISSAO
 
 
 def test_une_linhas_quebradas_ate_o_proximo_dispositivo() -> None:
@@ -91,3 +91,18 @@ def test_marca_de_omissao_em_varias_paginas_nao_e_cabecalho() -> None:
     paginas = [f"{letra}) item vigente;\n{MARCA_DE_OMISSAO}" for letra in "abcd"]
 
     assert reconstruir_paragrafos_pdf(paginas).count(MARCA_DE_OMISSAO) == len(paginas)
+
+
+def test_rodape_com_numero_na_mesma_linha_em_parte_das_paginas() -> None:
+    paginas = [f"{letra}) item;\nTexto sem valor oficial\n1" for letra in "abc"]
+    paginas.append("d) item;\nTexto sem valor oficial 4")
+
+    assert reconstruir_paragrafos_pdf(paginas) == ["a) item;", "b) item;", "c) item;", "d) item;"]
+
+
+def test_tabela_inteira_riscada_deixa_so_a_primeira_e_a_ultima_marca() -> None:
+    marcas = [f"[redação revogada omitida: 1.{numero}]" for numero in range(1, 41)]
+
+    paragrafos = reconstruir_paragrafos_pdf(["\n".join(["Tabela vigente.", *marcas])])
+
+    assert paragrafos == ["Tabela vigente.", marcas[0], marcas[-1]]

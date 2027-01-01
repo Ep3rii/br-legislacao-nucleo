@@ -149,3 +149,16 @@ def test_sumula_cancelada_e_marcada_como_revogada() -> None:
     vigente = ["SÚMULA 470", "O Ministério Público tem legitimidade."]
 
     assert [artigo.revogado for artigo in segmentar("stj", [*cancelada, *vigente])] == [True, False]
+
+
+def test_artigo_com_texto_riscado_no_pdf_e_marcado_como_revogado() -> None:
+    linha = "Art. 5º [redação revogada omitida] (Revogado pela Lei nº 9/2020)."
+    blocos = classificar_paragrafos([linha, "I - [redação revogada omitida]"])
+
+    assert [artigo.revogado for artigo in SegmentadorNorma("lei").segmentar(blocos)] == [True]
+
+
+def test_divisao_vigente_nao_e_revogada_por_conter_artigo_omitido() -> None:
+    blocos = classificar_paragrafos(["CAPÍTULO IV", "[redação revogada omitida: Art. 93]"])
+
+    assert not any(artigo.revogado for artigo in SegmentadorNorma("lei").segmentar(blocos))

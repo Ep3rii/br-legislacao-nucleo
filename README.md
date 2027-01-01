@@ -32,7 +32,7 @@ O sufixo `-rep2` indica um rótulo que a própria fonte repete.
 
 ## Como decide o que publicar
 
-- **Redação vigente.** Para leis federais, usa a compilação dos dados abertos do Senado ou o texto articulado do [normas.leg.br](https://normas.leg.br). O campo `versao_texto` diz se o texto é `compilada`, `original` ou `publicada_pelo_orgao`, e o texto original leva um aviso no início. Trechos riscados são omitidos, tanto em HTML quanto em PDF. No PDF, onde a nota "(Revogado...)" vem depois do risco, a marca `[redação revogada omitida]` ocupa o lugar do trecho.
+- **Redação vigente.** Para leis federais, usa a compilação dos dados abertos do Senado ou o texto articulado do [normas.leg.br](https://normas.leg.br). O campo `versao_texto` diz se o texto é `compilada`, `original` ou `publicada_pelo_orgao`, e o texto original leva um aviso no início. Trechos riscados são omitidos, tanto em HTML quanto em PDF. No PDF, onde a nota "(Revogado...)" vem depois do risco, uma marca como `[redação revogada omitida: Art. 27]` ocupa o lugar do trecho.
 - **Norma certa.** Cada ficha declara um trecho que precisa aparecer no início do texto, como `10.406` no Código Civil. Sem ele, nada é gravado.
 - **Nada se perde.** A coleta falha se algum parágrafo do Markdown, fora os títulos de divisão, não estiver no JSONL.
 - **Só mudança real.** O arquivo só é regravado quando o conteúdo muda. Assim o histórico do Git mostra as alterações da norma.

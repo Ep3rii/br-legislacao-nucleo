@@ -6,20 +6,25 @@ from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
 from br_legislacao_nucleo.conversao.erro_conversao import ErroConversao
 from br_legislacao_nucleo.conversao.extrator_texto_pdf import extrair_paragrafos_pdf
-from br_legislacao_nucleo.conversao.texto_extraido import MARCA_DE_OMISSAO
+from br_legislacao_nucleo.conversao.marca_omissao import MARCA_DE_OMISSAO
 
+MARGEM_DO_TEXTO = 72
 LARGURA_DO_RISCO = 300
 LARGURA_DE_PARTE_DA_LINHA = 90
 
 
-def montar_pdf(*linhas: tuple[str, float | None], largura: int = LARGURA_DO_RISCO) -> bytes:
+def montar_pdf(
+    *linhas: tuple[str, float | None],
+    inicio: int = MARGEM_DO_TEXTO,
+    largura: int = LARGURA_DO_RISCO,
+) -> bytes:
     """Cada linha traz o texto e a altura do traço acima da base; None não desenha traço."""
     comandos = []
     for indice, (texto, altura_do_traco) in enumerate(linhas):
         base = 700 - 20 * indice
-        comandos.append(f"BT /F1 12 Tf 72 {base} Td ({texto}) Tj ET")
+        comandos.append(f"BT /F1 12 Tf {MARGEM_DO_TEXTO} {base} Td ({texto}) Tj ET")
         if altura_do_traco is not None:
-            comandos.append(f"72 {base + altura_do_traco} {largura} 0.6 re f")
+            comandos.append(f"{inicio} {base + altura_do_traco} {largura} 0.6 re f")
     escritor = PdfWriter()
     pagina = escritor.add_blank_page(width=595, height=842)
     fonte = DictionaryObject({
@@ -44,7 +49,11 @@ def test_omite_e_conta_a_redacao_riscada() -> None:
 
     extraido = extrair_paragrafos_pdf(corpo)
 
-    assert extraido.paragrafos == [MARCA_DE_OMISSAO, "Art. 1 Redacao vigente.", "Art. 2 Fim."]
+    assert extraido.paragrafos == [
+        "[redação revogada omitida: Art. 1]",
+        "Art. 1 Redacao vigente.",
+        "Art. 2 Fim.",
+    ]
     assert extraido.trechos_riscados_omitidos == 1
 
 
@@ -59,7 +68,7 @@ def test_nota_de_revogacao_nao_gruda_no_dispositivo_anterior_vigente() -> None:
 
     assert extrair_paragrafos_pdf(corpo).paragrafos == [
         "b) item vigente;",
-        f"{MARCA_DE_OMISSAO} (Revogado - Lei 1/22)",
+        "[redação revogada omitida: c)] (Revogado - Lei 1/22)",
         "d) outro item vigente;",
     ]
 
@@ -71,11 +80,24 @@ def test_risco_so_no_comeco_da_linha_tambem_separa_a_nota() -> None:
         largura=LARGURA_DE_PARTE_DA_LINHA,
     )
 
-    paragrafos = extrair_paragrafos_pdf(corpo).paragrafos
+    assert extrair_paragrafos_pdf(corpo).paragrafos == [
+        "Item vigente.",
+        f"{MARCA_DE_OMISSAO} (Nota da portaria)",
+    ]
 
-    assert paragrafos[0] == "Item vigente."
-    assert paragrafos[1].startswith(MARCA_DE_OMISSAO)
-    assert paragrafos[1].endswith("da portaria)")
+
+def test_numero_sem_risco_continua_a_abrir_o_proprio_item() -> None:
+    corpo = montar_pdf(
+        ("6.2 Item vigente.", None),
+        ("6.3 Item revogado.", 3.5),
+        ("\\(Revogado - Portaria 1\\)", None),
+        inicio=MARGEM_DO_TEXTO + 20,
+    )
+
+    assert extrair_paragrafos_pdf(corpo).paragrafos == [
+        "6.2 Item vigente.",
+        f"6.3 {MARCA_DE_OMISSAO} (Revogado - Portaria 1)",
+    ]
 
 
 def test_sublinhado_nao_e_risco() -> None:

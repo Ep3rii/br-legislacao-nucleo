@@ -9,9 +9,9 @@ from br_legislacao_nucleo.conversao.erro_conversao import ErroConversao
 from br_legislacao_nucleo.conversao.reconstrutor_paragrafos_pdf import reconstruir_paragrafos_pdf
 from br_legislacao_nucleo.conversao.recorte_edicao import EDICAO_INTEIRA, RecorteEdicao
 from br_legislacao_nucleo.conversao.texto_extraido import TextoExtraido
+from br_legislacao_nucleo.conversao.texto_sem_riscos_pdf import montar_texto_sem_riscos
 from br_legislacao_nucleo.conversao.trechos_riscados_pdf import (
     contar_trechos,
-    extrair_texto_sem_riscos,
     localizar_letras_riscadas,
 )
 
@@ -41,6 +41,6 @@ def _reler_sem_riscos(pagina: Page, paginas: list[str], indice: int) -> int:
     riscadas = localizar_letras_riscadas(pagina)
     trechos = contar_trechos(pagina, riscadas)
     if riscadas:
-        paginas[indice] = extrair_texto_sem_riscos(pagina, riscadas)
+        paginas[indice] = montar_texto_sem_riscos(pagina, riscadas)
     pagina.close()
     return trechos

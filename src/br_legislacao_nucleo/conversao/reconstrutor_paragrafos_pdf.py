@@ -8,9 +8,9 @@ from br_legislacao_nucleo.conversao.classificador_blocos import identificar_tipo
 from br_legislacao_nucleo.conversao.formatador_linhas_tabulares import (
     formatar_linhas_tabulares,
 )
+from br_legislacao_nucleo.conversao.marca_omissao import comeca_com_marca, resumir_omissoes
 from br_legislacao_nucleo.conversao.normalizador_grafia import normalizar_grafia
 from br_legislacao_nucleo.conversao.recorte_edicao import EDICAO_INTEIRA, RecorteEdicao
-from br_legislacao_nucleo.conversao.texto_extraido import MARCA_DE_OMISSAO
 from br_legislacao_nucleo.conversao.tipo_bloco import TipoBloco
 
 _NUMERO_DE_PAGINA = re.compile(r"(página\s+)?\d{1,4}(\s+de\s+\d{1,4})?", re.IGNORECASE)
@@ -19,6 +19,7 @@ _MINIMO_PAGINAS_PARA_CABECALHO = 4
 _LINHA_DE_SUMARIO = re.compile(r"\.{5,}\s*\d{1,4}\.?$")
 _MAXIMO_PALAVRAS_DO_ROTULO = 2
 _PONTUACAO_E_ESPACOS = re.compile(r"[\W_]+")
+_NUMERO_NO_FIM = re.compile(r"\s+\d+$")
 _ALGARISMOS = re.compile(r"\d+")
 
 
@@ -35,7 +36,7 @@ def reconstruir_paragrafos_pdf(
     ]
     linhas_da_norma = recorte.recortar_linhas(linhas_de_texto)
     paragrafos = _reunir_linhas(formatar_linhas_tabulares(linhas_da_norma))
-    return _descartar_sumario(paragrafos)
+    return resumir_omissoes(_descartar_sumario(paragrafos))
 
 
 def _ler_linhas(pagina: str) -> list[str]:
@@ -53,8 +54,7 @@ def _identificar_cabecalhos(linhas_por_pagina: list[list[str]]) -> set[str]:
         for linha in {
             _mascarar_numeros(linha)
             for linha in linhas
-            if identificar_tipo_bloco(linha) is TipoBloco.TEXTO
-            and not linha.startswith(MARCA_DE_OMISSAO)
+            if identificar_tipo_bloco(linha) is TipoBloco.TEXTO and not comeca_com_marca(linha)
         }
     )
     metade = len(linhas_por_pagina) / 2
@@ -62,8 +62,8 @@ def _identificar_cabecalhos(linhas_por_pagina: list[list[str]]) -> set[str]:
 
 
 def _mascarar_numeros(linha: str) -> str:
-    """Iguala rodapés que só diferem no número da página."""
-    return _ALGARISMOS.sub("#", linha)
+    """Iguala rodapés que só diferem no número da página, esteja ele na mesma linha ou na outra."""
+    return _ALGARISMOS.sub("#", _NUMERO_NO_FIM.sub("", linha))
 
 
 def _descartar_sumario(paragrafos: list[str]) -> list[str]:
@@ -101,7 +101,7 @@ def _reunir_linhas(linhas: Iterable[str]) -> list[str]:
 
 
 def _inicia_paragrafo(linha: str, anterior: str) -> bool:
-    if linha.startswith(MARCA_DE_OMISSAO) or identificar_tipo_bloco(linha) is not TipoBloco.TEXTO:
+    if comeca_com_marca(linha) or identificar_tipo_bloco(linha) is not TipoBloco.TEXTO:
         return True
     if identificar_tipo_bloco(anterior).eh_divisao and _eh_so_rotulo(anterior):
         return True
