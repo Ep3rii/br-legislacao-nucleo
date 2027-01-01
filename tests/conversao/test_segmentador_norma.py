@@ -142,3 +142,10 @@ def test_divisao_dentro_de_anexo_nao_repete_o_nome_do_anexo() -> None:
     artigos = segmentar("lei", ["ANEXO I", "CAPÍTULO I", "Texto do capítulo."])
 
     assert [artigo.id for artigo in artigos] == ["lei#anexo-i-capitulo-i"]
+
+
+def test_sumula_cancelada_e_marcada_como_revogada() -> None:
+    cancelada = ["SÚMULA 469", "Aplica-se o CDC. SÚMULA CANCELADA: a Segunda Seção determinou"]
+    vigente = ["SÚMULA 470", "O Ministério Público tem legitimidade."]
+
+    assert [artigo.revogado for artigo in segmentar("stj", [*cancelada, *vigente])] == [True, False]

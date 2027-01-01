@@ -25,7 +25,7 @@ Para o repositório inteiro:
 | `texto` | Até 6.000 caracteres |
 | `parte`, `total_partes` | Posição do trecho, quando o artigo foi dividido |
 | `contexto` | Início do artigo, repetido a partir da segunda parte |
-| `revogado` | `true` quando todo o artigo ou item está revogado |
+| `revogado` | `true` quando todo o artigo ou item está revogado, ou a súmula foi cancelada |
 | `versao_texto`, `fonte` | Situação do texto e endereço oficial |
 
 O sufixo `-rep2` indica um rótulo que a própria fonte repete.

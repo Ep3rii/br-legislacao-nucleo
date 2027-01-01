@@ -10,7 +10,10 @@ _ROTULO_DE_DISPOSITIVO = (
 _DISPOSITIVO_REVOGADO = re.compile(
     rf"(?:{_ROTULO_DE_DISPOSITIVO})?[\s.\-–—]*\(?\s*revogad[oa]s?\b", re.IGNORECASE
 )
+_SUMULA_CANCELADA = "SÚMULA CANCELADA"
 
 
 def esta_revogado(linhas: Sequence[str]) -> bool:
+    if any(_SUMULA_CANCELADA in linha for linha in linhas):
+        return True
     return bool(linhas) and all(_DISPOSITIVO_REVOGADO.match(linha) for linha in linhas)

@@ -31,7 +31,9 @@ _PADROES: tuple[tuple[TipoBloco, re.Pattern[str]], ...] = (
     (TipoBloco.ARTIGO, re.compile(r"(?:Art\.|ART\.|Artigo(?=\s+\d))\s*\d")),
     (
         TipoBloco.ARTIGO,
-        re.compile(r"[●•]?\s*(?i:súmula)(?i:\s+vinculante)?\s*(?i:n[ºo.]*)?\s*\d+\b"),
+        re.compile(
+            r"[●•]?\s*(?i:súmula)(?i:\s+vinculante)?\s*(?i:n[ºo.]*)?\s*\d+\b(?!,|\s+[a-zà-ú(])"
+        ),
     ),
     (TipoBloco.PARAGRAFO, re.compile(r"§|Parágrafo único", re.IGNORECASE)),
     (TipoBloco.INCISO, re.compile(r"[IVXLCDM]+(?:-[A-Z]+)?\s*[-–—]\s*")),
