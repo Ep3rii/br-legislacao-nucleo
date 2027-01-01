@@ -38,3 +38,13 @@ def test_descarta_rodape_que_so_muda_o_numero_da_pagina() -> None:
 
     assert len(paragrafos) == 5
     assert not any("scon" in paragrafo for paragrafo in paragrafos)
+
+
+def test_descarta_linhas_pontilhadas_de_sumario() -> None:
+    pagina = "Capítulo I - Do Meio\nAmbiente (arts. 1º a 9º) ..........157\nTÍTULO I\nDOS FINS"
+
+    assert reconstruir_paragrafos_pdf([pagina]) == ["TÍTULO I", "DOS FINS"]
+
+
+def test_desfaz_ligadura_tipografica() -> None:
+    assert reconstruir_paragrafos_pdf(["5.1 Veriﬁcar ﬂuxo."]) == ["5.1 Verificar fluxo."]

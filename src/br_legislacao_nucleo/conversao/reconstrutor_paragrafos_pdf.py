@@ -11,6 +11,7 @@ from br_legislacao_nucleo.conversao.tipo_bloco import TipoBloco
 _NUMERO_DE_PAGINA = re.compile(r"(página\s+)?\d{1,4}(\s+de\s+\d{1,4})?", re.IGNORECASE)
 _HIFEN_DE_QUEBRA = re.compile(r"[a-zà-ú]-$")
 _MINIMO_PAGINAS_PARA_CABECALHO = 4
+_LINHA_DE_SUMARIO = re.compile(r"\.{5,}\s*\d{1,4}\.?$")
 _ALGARISMOS = re.compile(r"\d+")
 
 
@@ -73,7 +74,12 @@ def _reunir_linhas(linhas: Iterable[str]) -> list[str]:
             paragrafos.append(linha)
             continue
         paragrafos[-1] = _emendar(paragrafos[-1], linha)
-    return [normalizar_grafia(paragrafo) for paragrafo in paragrafos]
+    # Só depois de reunir: o título do sumário pode ocupar mais de uma linha até os pontos.
+    return [
+        normalizar_grafia(paragrafo)
+        for paragrafo in paragrafos
+        if not _LINHA_DE_SUMARIO.search(paragrafo)
+    ]
 
 
 def _inicia_paragrafo(linha: str, anterior: str) -> bool:
